@@ -115,6 +115,42 @@ body {
   letter-spacing: 1px;
 }
 
+/* ---- Combo / B2B ---- */
+#combo {
+  color: var(--muted);
+  transition: color 0.2s;
+  transform-origin: left center;
+}
+
+#combo.active {
+  color: #ffb300;
+  text-shadow: 0 0 12px rgba(255, 179, 0, 0.5);
+}
+
+#combo.pulse {
+  animation: combo-pulse 0.35s ease-out;
+}
+
+@keyframes combo-pulse {
+  0%   { transform: scale(1.6); }
+  100% { transform: scale(1); }
+}
+
+.badge {
+  align-self: flex-start;
+  background: #ff8a65;
+  color: #1a1a25;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.badge.hidden {
+  display: none;
+}
+
 #next-canvas {
   display: block;
   border: 1px solid var(--border);
