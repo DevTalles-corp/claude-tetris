@@ -97,6 +97,14 @@ jobs:
                - `### Cómo verificar` — pasos para probarlo jugando en el navegador.
                - `### Preguntas abiertas` — solo si el issue es ambiguo o le falta información.
                No incluyas un título de nivel 1 ni 2; el comentario ya tiene encabezado.
+               El diagnóstico se publica tal cual como comentario de GitHub, así que debe ser
+               GitHub Flavored Markdown (GFM) válido que GitHub renderice correctamente:
+               - Encabezados `###`, listas con `-` o `1.`, **negritas** y `código en línea`.
+               - Bloques de código cercados con triple backtick y lenguaje (p. ej. ```js).
+               - Tablas GFM o task lists (`- [ ]`) solo si aportan claridad.
+               - Deja una línea en blanco antes y después de encabezados, listas y bloques de código.
+               - No uses HTML crudo ni sintaxis que GitHub no soporte.
+               - En el JSON, los saltos de línea del Markdown van escapados como `\n`.
             4. Escribe el resultado con la herramienta Write en `.triage/triage.json`, con
                exactamente esta forma (JSON válido):
                {"labels": ["bug", "area: gameplay", "priority: high"], "diagnosis": "### Resumen\n..."}
