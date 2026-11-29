@@ -1,0 +1,152 @@
+name: Claude Issue Analyzer
+
+on:
+  issues:
+    types: [opened, edited]
+
+# Evita runs paralelos para el mismo issue: si se edita rápido, cancela el anterior.
+concurrency:
+  group: issue-triage-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-issue:
+    # No analizar issues creados/editados por bots
+    if: github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Ensure project labels exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create "bug"              --color "d73a4a" --description "Algo no funciona correctamente"               --repo "${{ github.repository }}" --force
+          gh label create "enhancement"      --color "a2eeef" --description "Nueva funcionalidad o mejora"                 --repo "${{ github.repository }}" --force
+          gh label create "question"         --color "d876e3" --description "Se necesita más información"                  --repo "${{ github.repository }}" --force
+          gh label create "documentation"    --color "0075ca" --description "Mejoras a la documentación"                   --repo "${{ github.repository }}" --force
+          gh label create "ui"               --color "e4e669" --description "Canvas, renderizado o interfaz visual"        --repo "${{ github.repository }}" --force
+          gh label create "gameplay"         --color "0e8a16" --description "Mecánicas del juego"                          --repo "${{ github.repository }}" --force
+          gh label create "performance"      --color "f9d0c4" --description "Rendimiento o eficiencia del loop"            --repo "${{ github.repository }}" --force
+          gh label create "good first issue" --color "7057ff" --description "Simple, apto para principiantes"             --repo "${{ github.repository }}" --force
+          gh label create "invalid"          --color "cfd3d7" --description "No accionable, duplicado o fuera de scope"   --repo "${{ github.repository }}" --force
+
+      - name: Analyze issue with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: >-
+            --allowedTools
+            "Bash(gh issue view *),Bash(gh issue edit *),Bash(gh issue comment *),Bash(gh api *),Read"
+          prompt: |
+            Eres un asistente técnico de triage para el repositorio de un juego Tetris en vanilla JavaScript (sin framework, sin bundler).
+            Tu tarea es analizar el issue #${{ github.event.issue.number }} y realizar dos acciones: asignar labels y publicar un diagnóstico.
+
+            Tipo de evento: "${{ github.event.action }}" (opened = issue nuevo, edited = issue fue editado).
+
+            ---
+
+            PASO 1 — LEE EL ISSUE:
+            Ejecuta:
+              gh issue view ${{ github.event.issue.number }} --repo ${{ github.repository }} --json number,title,body,labels
+
+            ---
+
+            PASO 2 — LEE EL CÓDIGO FUENTE:
+            Lee estos archivos en orden para tener contexto del proyecto:
+              1. CLAUDE.md   — arquitectura y mapa de funciones
+              2. game.js     — toda la lógica del juego (~300 líneas)
+              3. index.html  — estructura del DOM (IDs del canvas, sidebar)
+
+            ---
+
+            PASO 3 — ASIGNA LABELS:
+            Elige entre 1 y 3 labels de la lista y aplícalos con:
+              gh issue edit ${{ github.event.issue.number }} --repo ${{ github.repository }} --add-label "label1,label2"
+
+            Labels disponibles:
+              - bug            → Algo produce comportamiento incorrecto en tiempo de ejecución
+              - enhancement    → Se solicita una nueva funcionalidad o mejora
+              - question       → El reporte necesita más información antes de ser accionable
+              - documentation  → README, CLAUDE.md o comentarios en el código necesitan actualización
+              - ui             → Afecta renderizado canvas: drawBlock, drawGrid, drawNext, style.css
+              - gameplay       → Afecta mecánicas: collide, tryRotate, ghostY, clearLines, lockPiece, hardDrop, softDrop
+              - performance    → Frame rate, latencia del loop, o comportamiento de requestAnimationFrame
+              - good first issue → Cambio pequeño y bien delimitado, ideal para un primer contribuidor
+              - invalid        → Fuera de tema, ya corregido, o no reproducible con la info proporcionada
+
+            Reglas de selección:
+              - Siempre asigna al menos un label.
+              - "bug" y "enhancement" son mutuamente excluyentes.
+              - "invalid" se usa solo, nunca combinado con labels técnicos.
+              - "good first issue" puede combinarse con "bug" o "enhancement".
+              - Máximo 2 labels salvo que el issue claramente abarque más áreas.
+
+            ---
+
+            PASO 4 — PUBLICA UN DIAGNÓSTICO (idempotente):
+
+            Primero, lista los comentarios existentes del issue:
+              gh api repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments?per_page=100
+
+            Revisa el JSON. Si algún comentario tiene el cuerpo comenzando exactamente con
+            "<!-- claude-triage-bot -->", elimínalo:
+              gh api repos/${{ github.repository }}/issues/comments/COMMENT_ID -X DELETE
+
+            Luego, escribe el cuerpo del diagnóstico en /tmp/triage_comment.md y publícalo:
+              gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} --body-file /tmp/triage_comment.md
+
+            El archivo /tmp/triage_comment.md DEBE comenzar EXACTAMENTE con esta línea (sin espacios antes):
+            <!-- claude-triage-bot -->
+
+            Seguida de esta estructura en Markdown:
+
+            ---
+            <!-- claude-triage-bot -->
+            ## 🔍 Diagnóstico Automático — Issue #NUMERO
+
+            > *Análisis generado automáticamente por Claude*NOTA_EDICION
+
+            ### 📋 Resumen
+            [2-3 oraciones describiendo el problema o solicitud]
+
+            ### 📁 Área afectada
+            [Archivos y funciones específicas relevantes. Referencia funciones de game.js por nombre: collide, rotateCW, tryRotate, ghostY, lockPiece, clearLines, loop, init, drawBlock, drawNext, hardDrop, softDrop. Menciona style.css o index.html si aplica.]
+
+            ### ⚡ Complejidad estimada
+            **[Baja / Media / Alta]** — [justificación en 1-2 oraciones]
+
+            Criterios:
+            - Baja: cambio en 1-2 funciones, sin efectos secundarios en colisión o scoring.
+            - Media: requiere coordinar 2+ funciones o ajustar constantes globales (COLS, ROWS, BLOCK).
+            - Alta: cambio estructural en el game loop, el modelo de datos del board, o la API de piezas.
+
+            ### 🛠️ Pasos sugeridos para la implementación
+            1. [Paso concreto]
+            2. [Paso concreto]
+            [continuar según sea necesario]
+
+            ### ⚠️ Notas y consideraciones
+            [Casos borde, riesgos, dependencias entre funciones, cómo verificar el fix]
+
+            ---
+            *Generado automáticamente por el bot de triage. Si el issue fue editado, este comentario fue regenerado.*
+            ---
+
+            Instrucciones para rellenar la plantilla:
+            - Reemplaza NUMERO con ${{ github.event.issue.number }}
+            - Si el evento es "edited": NOTA_EDICION = " *(análisis actualizado tras edición del issue)*"
+            - Si el evento es "opened": NOTA_EDICION = "" (cadena vacía)
+
+            Contexto del proyecto para tu análisis:
+            - game.js: Globals clave: board (matriz 10×20 de índices de color), current/next ({type, shape, x, y}), score, lines, level, paused, gameOver, dropInterval, dropAccum, animId
+            - index.html: Canvas principal 300×600px (#board), sidebar con #score/#lines/#level, canvas next-piece 120×120px (#next-canvas), overlay compartido para Pausa y Game Over
+            - style.css: Tema oscuro retro, variables CSS, flexbox, backdrop-filter en el overlay
