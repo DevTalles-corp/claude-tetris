@@ -45,6 +45,12 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **T-spin** (regla de las 3 esquinas): 400 / 800 / 1200 / 1600 × nivel para 0 / 1 / 2 / 3 líneas.
 - **Back-to-Back**: un Tetris o T-spin seguido de otro vale ×1,5.
 - **Perfect Clear**: bonus de 800 / 1200 / 1800 / 2000 × nivel si el tablero queda vacío.
+- **Power-ups**: cada 5 líneas la siguiente pieza llega marcada (brillo + icono) con un efecto que se activa al fijarla:
+  - 💣 **Bomba** — destruye un área de 3×3 alrededor de la pieza.
+  - ⚡ **Rayo** — limpia la fila donde aterriza (cuenta como línea).
+  - 🎨 **Tinte** — todos los bloques del color más abundante se vuelven comodines y desaparecen; lo de encima cae.
+  - 🌀 **Gravedad** — compacta los huecos del tablero.
+  - ❄ **Congelar** — detiene la caída automática durante 5 segundos.
 - **Efectos visuales y sonoros**: textos emergentes, destello de filas, partículas, sacudida del tablero y sonidos sintetizados (Web Audio) que suben de tono con el combo.
 - **Pausa** y **Game Over** con opción de reinicio.
 
@@ -103,7 +109,7 @@ El juego se compone de tres archivos que cooperan:
 Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
-- Un panel lateral con `SCORE`, `LINES`, `LEVEL`, `COMBO` (con indicador `B2B`), vista de la siguiente pieza y la lista de controles.
+- Un panel lateral con `SCORE`, `LINES`, `LEVEL`, `COMBO` (con indicador `B2B`), `POWER-UP`, vista de la siguiente pieza y la lista de controles.
 - Un overlay para los estados **PAUSA** y **GAME OVER**.
 
 ### 2. `style.css`
@@ -184,6 +190,8 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `TSPIN_SCORES` | Puntos por T-spin de 0, 1, 2 o 3 líneas  | `[400,800,1200,1600]` |
 | `PC_SCORES`    | Bonus de Perfect Clear por nº de líneas  | `[0,800,1200,1800,2000]` |
 | `B2B_FACTOR`   | Multiplicador Back-to-Back               | `1.5`                 |
+| `POWERUP_EVERY`| Líneas entre power-ups                   | `5`                   |
+| `FREEZE_MS`    | Duración de Congelar en ms               | `5000`                |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).

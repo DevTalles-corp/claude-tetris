@@ -136,6 +136,22 @@ body {
   100% { transform: scale(1); }
 }
 
+#power-info {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+#power-info.active {
+  color: var(--accent);
+  animation: power-blink 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes power-blink {
+  from { opacity: 1; }
+  to   { opacity: 0.45; }
+}
+
 .badge {
   align-self: flex-start;
   background: #ff8a65;
