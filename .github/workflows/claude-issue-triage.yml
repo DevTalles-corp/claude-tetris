@@ -1,0 +1,78 @@
+name: Claude Issue Triage
+
+on:
+  issues:
+    types: [opened, edited]
+
+concurrency:
+  group: issue-triage-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    if: github.actor != 'github-actions[bot]' && github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Triage issue with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: |
+            --allowed-tools "Read,Glob,Grep,Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*),Bash(gh label list:*),Bash(gh search issues:*)"
+          prompt: |
+            REPO: ${{ github.repository }}
+            ISSUE NUMBER: ${{ github.event.issue.number }}
+            EVENT: ${{ github.event.action }}
+
+            You are triaging a GitHub issue for this repository (a vanilla JavaScript Tetris game on HTML5 Canvas).
+            Your job is to (1) assign the appropriate labels and (2) post a technical diagnosis that the team will
+            later use to implement the fix. Do NOT modify any code, create branches, or open pull requests.
+
+            Steps:
+            1. Read the issue: `gh issue view ${{ github.event.issue.number }} --json title,body,labels,author`.
+            2. Read `CLAUDE.md` for the project architecture, then explore the relevant source files
+               (`game.js`, `index.html`, `style.css`) with Read/Glob/Grep to ground your diagnosis in real code.
+            3. List the available labels with `gh label list`. Only use labels that already exist; never create new ones.
+            4. Look for possible duplicates with `gh search issues --repo ${{ github.repository }} "<keywords>"`.
+               If you find a clear duplicate, add the `duplicate` label and link it in the diagnosis.
+            5. Apply labels with `gh issue edit ${{ github.event.issue.number }} --add-label "label1,label2"`.
+               If EVENT is `edited`, also remove labels you previously applied that no longer fit
+               (`--remove-label`), but never remove labels that a human clearly added for another reason.
+            6. Post the diagnosis as a single comment. Use exactly:
+               `gh issue comment ${{ github.event.issue.number }} --edit-last --create-if-none --body-file -`
+               (pass the body via stdin with a heredoc). This creates the comment the first time and updates
+               the same comment on later edits instead of adding new ones.
+
+            Diagnosis comment format (Markdown, written in Spanish, neutral and professional tone).
+            The first line must be the hidden marker `<!-- claude-triage -->`, followed by:
+
+            ## 🔍 Diagnóstico automático
+            ### Resumen
+            One or two sentences describing the problem or request.
+            ### Clasificación
+            Labels assigned and a short justification for each.
+            ### Causa probable
+            Most likely root cause, with `file:line` references to the actual code.
+            ### Archivos y funciones afectadas
+            Bullet list (e.g. `game.js` → `clearLines()`, `tryRotate()`).
+            ### Propuesta de solución
+            Numbered implementation steps. Describe the approach; do not write the final code.
+            ### Riesgos y casos borde
+            What could break and what to watch for.
+            ### Cómo verificar
+            Manual steps to verify the fix by playing the game in the browser.
+            ### Información faltante
+            Questions for the author if the issue is ambiguous. Write "Ninguna" if nothing is missing.
+
+            Be honest: if the issue lacks information, say so instead of inventing details.
