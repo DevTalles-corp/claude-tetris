@@ -7,6 +7,25 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="toolbar">
+    <div class="panel-section">
+      <label class="label" for="skin-select">SKIN</label>
+      <select id="skin-select">
+        <option value="retro">Retro</option>
+        <option value="neon">Neon</option>
+        <option value="pastel">Pastel</option>
+        <option value="pixel">Pixel art</option>
+      </select>
+    </div>
+
+    <div class="panel-section">
+      <span class="label">TEMA</span>
+      <button id="theme-toggle" type="button" aria-pressed="false">
+        <span id="theme-toggle-text">Modo claro</span> <kbd>T</kbd>
+      </button>
+    </div>
+  </div>
+
   <div class="wrapper">
     <h1 class="title">TETRIS</h1>
     <div class="game-container">
@@ -40,14 +59,8 @@
             <li><kbd>Space</kbd> caída</li>
             <li><kbd>P</kbd> pausa</li>
             <li><kbd>T</kbd> tema</li>
+            <li><kbd>K</kbd> skin</li>
           </ul>
-        </div>
-
-        <div class="panel-section">
-          <span class="label">TEMA</span>
-          <button id="theme-toggle" type="button" aria-pressed="false">
-            <span id="theme-toggle-text">Modo claro</span> <kbd>T</kbd>
-          </button>
         </div>
       </aside>
 

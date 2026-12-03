@@ -86,6 +86,16 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 | `T`       | Alternar tema claro / oscuro (se recuerda en `localStorage`) |
+| `K`       | Cambiar de skin (se recuerda en `localStorage`) |
+
+### Skins
+
+Selector **SKIN** en la esquina superior izquierda, junto al botón de tema (o tecla `K`), sin recargar:
+
+- **Retro**: bloques cuadrados de colores planos (por defecto).
+- **Neon**: tablero negro y bloques con brillo (`shadowBlur`).
+- **Pastel**: colores suaves y bordes redondeados.
+- **Pixel art**: textura pixelada sobre cada bloque.
 
 ---
 
@@ -174,7 +184,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 7 colores             |
+| `SKINS`        | Paleta, rejilla y dibujo de cada skin    | 4 skins               |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 
