@@ -17,6 +17,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [Opción 1: abrir el archivo directamente](#opción-1-abrir-el-archivo-directamente)
     - [Opción 2: servidor local (recomendado)](#opción-2-servidor-local-recomendado)
   - [Controles](#controles)
+  - [Records](#records)
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
     - [2. `style.css`](#2-stylecss)
@@ -42,6 +43,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Pantalla de inicio** y **records locales** (ver [Records](#records)).
 
 ---
 
@@ -88,6 +90,16 @@ Después abre `http://localhost:8000` en el navegador.
 | `T`       | Alternar tema claro / oscuro (se recuerda en `localStorage`) |
 
 El menú de pausa permite reanudar, reiniciar la partida, ver los controles y elegir el nivel inicial (1–10) de la próxima partida, que también se recuerda en `localStorage`. Dentro del menú se navega con `↑`/`↓` y `Enter`; `←`/`→` cambian el nivel con el selector enfocado.
+
+---
+
+## Records
+
+Se guardan en `localStorage` (solo en este navegador):
+
+- **Top 5** de puntuaciones con nombre del jugador (máx. 12 caracteres). Si la partida entra en el top, se pide el nombre en el Game Over y la fila queda resaltada.
+- **Mejor combo** (piezas consecutivas que limpian al menos una línea; no altera la puntuación) y **líneas máximas** en una partida.
+- Visibles en la pantalla de inicio y en el Game Over. El botón **Borrar records** los elimina (pide confirmación).
 
 ---
 
