@@ -41,12 +41,25 @@ const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeBtn = document.getElementById('theme-toggle');
 const themeBtnText = document.getElementById('theme-toggle-text');
+const pauseMenu = document.getElementById('pause-menu');
+const pauseMain = document.getElementById('pause-main');
+const pauseControls = document.getElementById('pause-controls');
+const startLevelEl = document.getElementById('start-level-value');
 
 const GRID_COLORS = { dark: '#22222e', light: '#e1e3ee' };
 const THEME_KEY = 'tetris-theme';
 let theme = 'dark';
+const START_LEVEL_KEY = 'tetris-start-level';
+const MAX_START_LEVEL = 10;
+let startLevel = 1;
+// teclas pulsadas durante la pausa: se ignoran en el juego hasta soltarlas
+const heldKeys = new Set();
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+
+function intervalForLevel(l) {
+  return Math.max(100, 1000 - (l - 1) * 90);
+}
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -112,8 +125,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = Math.max(level, Math.floor(lines / 10) + 1);
+    dropInterval = intervalForLevel(level);
     updateHUD();
   }
 }
@@ -251,17 +264,65 @@ function endGame() {
   overlay.classList.remove('hidden');
 }
 
-function togglePause() {
-  if (gameOver) return;
-  paused = !paused;
-  if (!paused) {
-    lastTime = performance.now();
-    loop(lastTime);
-  } else {
-    cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+function showPauseView(view) {
+  const controls = view === 'controls';
+  pauseMain.classList.toggle('hidden', controls);
+  pauseControls.classList.toggle('hidden', !controls);
+  pauseMenu.querySelector(`[data-action="${controls ? 'back' : 'resume'}"]`).focus();
+}
+
+function openPauseMenu() {
+  if (gameOver || paused) return;
+  paused = true;
+  cancelAnimationFrame(animId);
+  pauseMenu.classList.remove('hidden');
+  showPauseView('main');
+}
+
+function closePauseMenu() {
+  if (!paused) return;
+  document.activeElement?.blur(); // evita que Space/Enter activen un botón oculto
+  pauseMenu.classList.add('hidden');
+  paused = false;
+  lastTime = performance.now();
+  loop(lastTime);
+}
+
+function setStartLevel(n, persist = true) {
+  startLevel = Math.min(MAX_START_LEVEL, Math.max(1, Math.trunc(n) || 1));
+  startLevelEl.textContent = startLevel;
+  if (persist) {
+    try { localStorage.setItem(START_LEVEL_KEY, startLevel); } catch (e) { /* almacenamiento no disponible */ }
+  }
+}
+
+function moveMenuFocus(step) {
+  const buttons = [...pauseMenu.querySelectorAll('button')].filter(b => !b.closest('.menu-list.hidden'));
+  const i = buttons.indexOf(document.activeElement);
+  const target = i === -1 ? 0 : (i + step + buttons.length) % buttons.length;
+  buttons[target].focus();
+}
+
+function handlePauseKey(e) {
+  switch (e.code) {
+    case 'KeyP':
+    case 'Escape':
+      e.preventDefault();
+      if (e.repeat) return;
+      if (pauseControls.classList.contains('hidden')) closePauseMenu();
+      else showPauseView('main');
+      break;
+    case 'ArrowUp':
+    case 'ArrowDown':
+      e.preventDefault();
+      moveMenuFocus(e.code === 'ArrowUp' ? -1 : 1);
+      break;
+    case 'ArrowLeft':
+    case 'ArrowRight':
+      e.preventDefault();
+      if (document.activeElement?.dataset.action?.startsWith('level-'))
+        setStartLevel(startLevel + (e.code === 'ArrowLeft' ? -1 : 1));
+      break;
   }
 }
 
@@ -287,24 +348,37 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = intervalForLevel(level);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  pauseMenu.classList.add('hidden');
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
   if (e.code === 'KeyT') { toggleTheme(); return; }
-  if (paused || gameOver) return;
+  if (paused) {
+    heldKeys.add(e.code);
+    handlePauseKey(e);
+    return;
+  }
+  if (gameOver) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat) openPauseMenu();
+    return;
+  }
+  if (heldKeys.has(e.code)) {
+    e.preventDefault();
+    return;
+  }
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) current.x--;
@@ -327,6 +401,21 @@ document.addEventListener('keydown', e => {
   updateHUD();
 });
 
+document.addEventListener('keyup', e => heldKeys.delete(e.code));
+window.addEventListener('blur', () => heldKeys.clear()); // keyup se pierde sin foco
+
+pauseMenu.addEventListener('click', e => {
+  const action = e.target.closest('button')?.dataset.action;
+  switch (action) {
+    case 'resume': closePauseMenu(); break;
+    case 'restart': document.activeElement?.blur(); init(); break;
+    case 'controls': showPauseView('controls'); break;
+    case 'back': showPauseView('main'); break;
+    case 'level-down': setStartLevel(startLevel - 1); break;
+    case 'level-up': setStartLevel(startLevel + 1); break;
+  }
+});
+
 restartBtn.addEventListener('click', init);
 themeBtn.addEventListener('click', () => {
   toggleTheme();
@@ -336,5 +425,9 @@ themeBtn.addEventListener('click', () => {
 let savedTheme = null;
 try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) { /* ignorar */ }
 setTheme(savedTheme === 'light' ? 'light' : 'dark', false);
+
+let savedLevel = null;
+try { savedLevel = localStorage.getItem(START_LEVEL_KEY); } catch (e) { /* ignorar */ }
+setStartLevel(Number(savedLevel), false);
 
 init();
