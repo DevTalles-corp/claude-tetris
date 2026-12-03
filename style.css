@@ -167,7 +167,8 @@ kbd {
   align-items: center;
 }
 
-#overlay-title {
+#overlay-title,
+.overlay-heading {
   font-size: 28px;
   font-weight: 800;
   letter-spacing: 4px;
@@ -180,7 +181,7 @@ kbd {
   color: var(--accent);
 }
 
-#restart-btn {
+.btn-primary {
   margin-top: 8px;
   background: var(--accent);
   color: var(--on-accent);
@@ -194,11 +195,82 @@ kbd {
   transition: background 0.15s;
 }
 
-#restart-btn:hover {
+.btn-primary:hover {
   background: var(--accent-hover);
 }
 
-/* ---- Toggle de tema ---- */
+/* ---- Records ---- */
+[hidden] {
+  display: none !important;
+}
+
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 280px;
+  font-size: 12px;
+}
+
+.records table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.records th,
+.records td {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: pre;
+}
+
+.records th:nth-child(2),
+.records td:nth-child(2) {
+  text-align: left;
+}
+
+.records th,
+.records-empty,
+.records-best {
+  color: var(--muted);
+}
+
+.records tr.highlight {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to { opacity: 0.65; }
+}
+
+#new-record-msg {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#name-form {
+  display: flex;
+  gap: 6px;
+}
+
+#player-name {
+  width: 150px;
+  background: var(--board-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+/* ---- Botones secundarios y toggle de tema ---- */
+.btn-secondary,
 #theme-toggle {
   display: flex;
   align-items: center;
@@ -212,6 +284,7 @@ kbd {
   cursor: pointer;
 }
 
+.btn-secondary:hover,
 #theme-toggle:hover {
   border-color: var(--accent);
 }
