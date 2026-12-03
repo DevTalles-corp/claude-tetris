@@ -80,6 +80,16 @@ body {
   box-shadow: 0 0 40px var(--shadow);
 }
 
+/* ---- Barra superior izquierda ---- */
+.toolbar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
 /* ---- Panel lateral ---- */
 .panel {
   width: 160px;
@@ -341,4 +351,25 @@ kbd {
   font-size: 22px;
   font-weight: 700;
   color: var(--accent);
+}
+
+/* ---- Skins ---- */
+#skin-select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#skin-select:hover {
+  border-color: var(--accent);
+}
+
+[data-skin="neon"] #board,
+[data-skin="neon"] #next-canvas {
+  background: #000;
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
 }

@@ -19,14 +19,15 @@ Three files: `index.html` (DOM + two canvases + overlay), `style.css` (dark them
 
 `game.js` key points:
 - **Global mutable state**: `board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId` declared at top; `init()` resets all (also used by restart button).
-- **Board**: `ROWS×COLS` matrix; cell = 0 (empty) or piece type 1–7. Type doubles as index into `COLORS` and is the value stored in `PIECES` shape matrices — keep `COLORS`/`PIECES` indices aligned (index 0 = `null`).
+- **Board**: `ROWS×COLS` matrix; cell = 0 (empty) or piece type 1–7. Type doubles as index into each skin's `colors` and is the value stored in `PIECES` shape matrices — keep `SKINS[*].colors`/`PIECES` indices aligned (index 0 = `null`).
 - **Piece**: `{type, shape, x, y}`; shapes are square matrices, rotation = `rotateCW` (transpose+reverse); `tryRotate` applies wall kicks `[0,-1,1,-2,2]` on x only.
 - **Collision**: `collide(shape, ox, oy)` is the single source of truth for moves, rotation, ghost (`ghostY`), and spawn game-over. Cells with `ny < 0` are allowed (above board).
 - **Lifecycle**: `lockPiece()` = `merge()` → `clearLines()` → `spawn()`. `spawn()` promotes `next`→`current`, rolls new `next`, triggers `endGame()` if spawn collides, redraws next preview.
 - **Loop**: `requestAnimationFrame(loop)`; accumulates dt into `dropAccum`, gravity step when ≥ `dropInterval`. Pause/game over cancel `animId`; resume restarts loop with fresh `lastTime`.
 - **Scoring/level**: `LINE_SCORES[cleared] * level`; soft drop +1/row, hard drop +2/row. `level = max(level, floor(lines/10)+1)` (starts at `startLevel`, chosen in pause menu), `dropInterval = intervalForLevel(level)` — recomputed in `clearLines()`.
 - **Pause menu**: `#pause-menu` (separate from game-over `#overlay`); `openPauseMenu`/`closePauseMenu`. While paused, keys go to `handlePauseKey`; keys held on resume are ignored until released (`heldKeys`).
-- **Rendering**: `draw()` redraws whole board each frame (grid → locked cells → ghost at alpha 0.2 → current). `drawBlock(context, x, y, colorIndex, size, alpha)` shared by board and next preview.
+- **Rendering**: `draw()` redraws whole board each frame (grid → locked cells → ghost at alpha 0.2 → current). `drawBlock(context, x, y, colorIndex, size, alpha)` shared by board and next preview; it dispatches to `SKINS[skin].block` (pixel coords). `setSkin` persists to `localStorage` (`tetris-skin`) and redraws.
+- **Records / start screen**: `#start-screen` shown on load; game starts via `startGame()`. Top 5 persisted in `localStorage` (`tetris-records`); name form on game-over `#overlay`. Keys ignored while typing in `#player-name`.
 
 ## Coupling gotchas
 
