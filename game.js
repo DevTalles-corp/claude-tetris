@@ -34,6 +34,8 @@ const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
 const nextCtx = nextCanvas.getContext('2d');
+const holdCanvas = document.getElementById('hold-canvas');
+const holdCtx = holdCanvas.getContext('2d');
 const scoreEl = document.getElementById('score');
 const linesEl = document.getElementById('lines');
 const levelEl = document.getElementById('level');
@@ -57,7 +59,7 @@ function applyTheme(theme) {
   else document.documentElement.removeAttribute('data-theme');
   themeBtn.textContent = theme === 'light' ? '🌙 Modo oscuro' : '☀️ Modo claro';
   loadThemeColors();
-  if (current && next) { draw(); drawNext(); }
+  if (current && next) { draw(); drawNext(); drawHold(); }
 }
 
 function toggleTheme() {
@@ -67,15 +69,19 @@ function toggleTheme() {
 }
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let hold, canHold; // hold: tipo de pieza reservada o null
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 }
 
-function randomPiece() {
-  const type = Math.floor(Math.random() * (PIECES.length - 1)) + 1;
+function createPiece(type) {
   const shape = PIECES[type].map(row => [...row]);
   return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
+}
+
+function randomPiece() {
+  return createPiece(Math.floor(Math.random() * (PIECES.length - 1)) + 1);
 }
 
 function collide(shape, ox, oy) {
@@ -173,7 +179,25 @@ function spawn() {
   if (collide(current.shape, current.x, current.y)) {
     endGame();
   }
+  canHold = true;
   drawNext();
+  drawHold();
+}
+
+function holdPiece() {
+  if (!canHold) return;
+  const type = current.type;
+  if (hold === null) {
+    hold = type;
+    spawn();
+  } else {
+    current = createPiece(hold);
+    hold = type;
+    if (collide(current.shape, current.x, current.y)) endGame();
+  }
+  canHold = false; // después de spawn(), que lo vuelve a habilitar
+  dropAccum = 0;
+  drawHold();
 }
 
 function updateHUD() {
@@ -233,15 +257,23 @@ function draw() {
       drawBlock(ctx, current.x + c, current.y + r, current.shape[r][c], BLOCK);
 }
 
-function drawNext() {
+function drawPreview(context, shape, alpha) {
   const NB = 30;
-  nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-  const shape = next.shape;
+  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+  if (!shape) return;
   const offX = Math.floor((4 - shape[0].length) / 2);
   const offY = Math.floor((4 - shape.length) / 2);
   for (let r = 0; r < shape.length; r++)
     for (let c = 0; c < shape[r].length; c++)
-      drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
+      drawBlock(context, offX + c, offY + r, shape[r][c], NB, alpha);
+}
+
+function drawNext() {
+  drawPreview(nextCtx, next.shape);
+}
+
+function drawHold() {
+  drawPreview(holdCtx, hold && PIECES[hold], canHold ? 1 : 0.3);
 }
 
 function endGame() {
@@ -295,6 +327,7 @@ function init() {
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
+  hold = null;
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
@@ -322,6 +355,11 @@ document.addEventListener('keydown', e => {
     case 'Space':
       e.preventDefault();
       hardDrop();
+      break;
+    case 'KeyC':
+    case 'ShiftLeft':
+    case 'ShiftRight':
+      holdPiece();
       break;
   }
   updateHUD();
