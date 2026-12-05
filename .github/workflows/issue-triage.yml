@@ -82,7 +82,13 @@ jobs:
                Si el evento es "edited" y algún label de tipo/área/prioridad/needs-info ya presente
                dejó de aplicar, quítalo con --remove-label.
             5. Publica un comentario NUEVO con: gh issue comment ${{ github.event.issue.number }} --body "..."
-               Usa este formato markdown:
+               El comentario DEBE estar en GitHub Flavored Markdown (GFM) válido para que GitHub lo
+               renderice bien: encabezados con #, listas con - o 1., negritas con **, código inline
+               con `backticks` y bloques de código con ``` indicando lenguaje (p. ej. ```js).
+               Usa saltos de línea reales (no "\n" literales), deja una línea en blanco entre
+               secciones y antes/después de listas y bloques de código, y no envuelvas todo el
+               comentario en un bloque de código.
+               Usa este formato:
 
                ## 🔍 Diagnóstico (inicial | actualizado tras edición del issue)
                **Resumen:** 1-2 frases.
