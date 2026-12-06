@@ -40,7 +40,7 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, combo, bestComboGame;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -104,11 +104,15 @@ function clearLines() {
     }
   }
   if (cleared) {
+    combo++;
+    bestComboGame = Math.max(bestComboGame, combo);
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
+  } else {
+    combo = 0;
   }
 }
 
@@ -223,6 +227,7 @@ function endGame() {
   cancelAnimationFrame(animId);
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  showGameOverRecords(score, lines, bestComboGame);
   overlay.classList.remove('hidden');
 }
 
@@ -236,6 +241,7 @@ function togglePause() {
     cancelAnimationFrame(animId);
     overlayTitle.textContent = 'PAUSA';
     overlayScore.textContent = '';
+    hideRecordsBlock();
     overlay.classList.remove('hidden');
   }
 }
@@ -263,6 +269,8 @@ function init() {
   level = 1;
   paused = false;
   gameOver = false;
+  combo = 0;
+  bestComboGame = 0;
   dropInterval = 1000;
   dropAccum = 0;
   lastTime = performance.now();
@@ -275,6 +283,7 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  if (e.target instanceof HTMLInputElement) return; // escribir el nombre no dispara controles
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -319,5 +328,24 @@ themeToggle.addEventListener('click', () => {
   themeToggle.blur(); // evita que Space/flechas interactúen con el botón
 });
 
+// Pantalla de inicio: prepara el estado pero no arranca el bucle hasta pulsar "Jugar"
+const startOverlay = document.getElementById('start-overlay');
+const startBtn = document.getElementById('start-btn');
+
+function showStart() {
+  cancelAnimationFrame(animId);
+  gameOver = true; // bloquea controles/pausa mientras se ve el inicio
+  draw();
+  renderStartRecords();
+  startOverlay.classList.remove('hidden');
+}
+
+startBtn.addEventListener('click', () => {
+  startOverlay.classList.add('hidden');
+  startBtn.blur();
+  init();
+});
+
 init();
+showStart();
 themeToggle.textContent = document.documentElement.dataset.theme === 'light' ? '🌙 Oscuro' : '☀️ Claro';
