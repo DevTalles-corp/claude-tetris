@@ -205,10 +205,29 @@ kbd {
 }
 
 /* ---- Toggle de tema ---- */
-.theme-toggle {
+.toolbar {
   position: absolute;
   top: 0;
   right: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.skin-select {
+  background: var(--board-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.skin-select:hover {
+  border-color: var(--accent);
+}
+
+.theme-toggle {
   background: var(--board-bg);
   color: var(--text);
   border: 1px solid var(--border);

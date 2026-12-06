@@ -9,12 +9,24 @@
     try {
       if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
     } catch (e) {}
+    try {
+      const s = localStorage.getItem('skin');
+      if (s) document.documentElement.dataset.skin = s;
+    } catch (e) {}
   </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrapper">
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">☀️ Claro</button>
+    <div class="toolbar">
+      <select id="skin-select" class="skin-select" aria-label="Skin">
+        <option value="retro">Retro</option>
+        <option value="neon">Neon</option>
+        <option value="pastel">Pastel</option>
+        <option value="pixel">Pixel art</option>
+      </select>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">☀️ Claro</button>
+    </div>
     <h1 class="title">TETRIS</h1>
 
     <div class="game-area">
@@ -63,6 +75,7 @@
     </div>
   </div>
 
+  <script src="skins.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
