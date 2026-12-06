@@ -221,3 +221,48 @@ kbd {
 .theme-toggle:hover {
   border-color: var(--accent);
 }
+
+/* ---- Menú de pausa ---- */
+#pause-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+.pause-box { gap: 16px; }
+.pause-options, .pause-controls { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.pause-controls ul { list-style: none; padding: 0; margin: 0; text-align: left; font-size: 13px; color: var(--text); display: flex; flex-direction: column; gap: 6px; }
+#pause-menu .hidden { display: none; }
+
+#pause-menu button {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 28px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 0.15s;
+}
+#pause-menu button:hover { background: var(--accent-hover); }
+#pause-menu button:focus-visible, #pause-menu select:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.pause-level {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+.pause-level select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
