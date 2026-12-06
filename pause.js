@@ -1,7 +1,8 @@
 'use strict';
 
 // Menú de pausa. Se carga antes de game.js; usa globals de game.js solo en tiempo de ejecución.
-let startLevel = 1;
+let startLevel = 1; // elegido en el menú (próxima partida)
+let gameStartLevel = 1; // nivel base de la partida en curso
 
 const pauseMenu = document.getElementById('pause-menu');
 const pauseMain = document.getElementById('pause-main');
