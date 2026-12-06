@@ -223,6 +223,7 @@ function drawNext() {
 }
 
 function endGame() {
+  if (gameOver) return;
   gameOver = true;
   cancelAnimationFrame(animId);
   overlayTitle.textContent = 'GAME OVER';
@@ -259,7 +260,7 @@ function loop(ts) {
     }
   }
   draw();
-  animId = requestAnimationFrame(loop);
+  if (!gameOver) animId = requestAnimationFrame(loop);
 }
 
 function init() {
@@ -278,6 +279,7 @@ function init() {
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  hideRecordsBlock();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
