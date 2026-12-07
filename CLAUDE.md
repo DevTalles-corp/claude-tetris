@@ -30,7 +30,7 @@ There is nothing to build or test; verify changes by playing in the browser.
 ## Gotchas
 
 - Canvas sizes in `index.html` are coupled to constants in `game.js`: `#board` must be `COLS × BLOCK` by `ROWS × BLOCK` (300×600), and `#next-canvas` (120×120) assumes a 4×4 preview grid at 30px (`drawNext`).
-- `endGame()` can be reached from inside `loop()` (gravity → `lockPiece` → `spawn`); `loop` re-requests the next frame *after* that call, so the cancel in `endGame` doesn't actually stop the loop in that path. Keep this in mind when changing loop/game-over flow.
+- `endGame()` can be reached from inside `loop()` (gravity → `lockPiece` → `spawn`). At that point the `cancelAnimationFrame` in `endGame` is a no-op (the current frame already fired), so `loop` itself checks `gameOver` before re-requesting a frame, and bails out at the top if `gameOver`/`paused`. Keep both guards when changing loop/game-over flow.
 - Resuming from pause (`togglePause`) does not re-add the `hidden` class to `#overlay`.
 
 ## CI
