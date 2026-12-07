@@ -241,6 +241,7 @@ function togglePause() {
 }
 
 function loop(ts) {
+  if (gameOver || paused) return;
   const dt = ts - lastTime;
   lastTime = ts;
   dropAccum += dt;
@@ -253,6 +254,8 @@ function loop(ts) {
     }
   }
   draw();
+  // lockPiece() puede haber terminado la partida (spawn → endGame); no pedir otro frame.
+  if (gameOver) return;
   animId = requestAnimationFrame(loop);
 }
 
