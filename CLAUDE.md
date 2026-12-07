@@ -20,7 +20,8 @@ There is nothing to build or test; verify changes by playing in the browser.
 ## Architecture (`game.js`)
 
 - Classic script (not a module) with `'use strict'`. All game state lives in module-level `let` globals (`board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `lastTime`, `dropAccum`, `dropInterval`, `animId`). `init()` resets all of them and is also the restart handler.
-- **Board**: `ROWS × COLS` matrix; `0` = empty, `1–7` = piece type, which doubles as the index into `COLORS` and `PIECES` (index 0 of both is `null`). Piece shapes store their type number in filled cells, so merged cells carry their color.
+- **Board**: `ROWS × COLS` matrix; `0` = empty, `1–12` = piece type (1–7 standard, 8–10 pentominoes +/U/Y, 11 single 1×1, 12 hollow 3×3), which doubles as the index into `COLORS` and `PIECES` (index 0 of both is `null`). Piece shapes store their type number in filled cells, so merged cells carry their color.
+- **Piece generation**: `randomType()` picks hollow (`HOLLOW_CHANCE`), a pentomino (`PENTOMINO_CHANCE`) or a standard piece. A Tetris in `clearLines()` sets `singleReward`; `spawn()` then makes the *new* `next` a single (the already-previewed piece is kept). Every shape must fit the 4×4 preview.
 - **Pieces**: `{ type, shape, x, y }` with square-ish matrices; rotation is `rotateCW` (transpose + reverse) and `tryRotate` tries horizontal kicks `[0, -1, 1, -2, 2]`. Only clockwise rotation exists.
 - **Collision**: `collide(shape, ox, oy)` is the single source of truth for movement, rotation, ghost projection (`ghostY`), gravity, and game-over detection (spawn collision in `spawn()`). Cells with `y < 0` are allowed.
 - **Lock pipeline**: `lockPiece()` → `merge()` → `clearLines()` (updates score/lines/level/`dropInterval`) → `spawn()` (promotes `next`, may call `endGame()`).
