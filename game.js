@@ -241,6 +241,7 @@ function togglePause() {
 }
 
 function loop(ts) {
+  if (paused || gameOver) return;
   const dt = ts - lastTime;
   lastTime = ts;
   dropAccum += dt;
@@ -250,6 +251,8 @@ function loop(ts) {
       current.y++;
     } else {
       lockPiece();
+      // endGame() can't cancel the frame that is currently running, so stop here
+      if (gameOver) return;
     }
   }
   draw();
