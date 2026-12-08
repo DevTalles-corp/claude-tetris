@@ -236,7 +236,7 @@ function renderRecords(container, highlight) {
   container.textContent = '';
   const title = document.createElement('div');
   title.className = 'records-title';
-  title.textContent = 'MEJORES PUNTUACIONES';
+  title.textContent = 'Mejores puntuaciones';
   const ol = document.createElement('ol');
   for (let i = 0; i < TOP_N; i++) {
     const e = records.top[i];
@@ -1040,7 +1040,7 @@ recordForm.addEventListener('submit', e => {
   submitRecord();
 });
 resetRecordsBtn.addEventListener('click', () => {
-  if (!confirm('¿Borrar todos los records?')) return;
+  if (!confirm('¿Borrar todos los récords?')) return;
   records = { top: [], bestCombo: 0, maxLines: 0 };
   saveRecords();
   renderMenuRecords();
