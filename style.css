@@ -159,3 +159,113 @@ kbd {
 #restart-btn:hover {
   background: #9bbdff;
 }
+
+/* ---- Power-ups ---- */
+.board-wrap {
+  position: relative;
+}
+
+#board {
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+
+#board.frozen {
+  border-color: #4fc3f7;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), 0 0 18px rgba(79, 195, 247, 0.55), inset 0 0 30px rgba(79, 195, 247, 0.25);
+}
+
+.powerup-toast {
+  --pu-color: #7aa2f7;
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  min-width: 220px;
+  background: rgba(15, 15, 23, 0.88);
+  border: 1px solid var(--pu-color);
+  border-radius: 8px;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--pu-color) 55%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -12px) scale(0.9);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.powerup-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  animation: toast-pop 0.35s ease-out;
+}
+
+@keyframes toast-pop {
+  0%   { transform: translate(-50%, -12px) scale(0.8); }
+  60%  { transform: translate(-50%, 2px) scale(1.06); }
+  100% { transform: translate(-50%, 0) scale(1); }
+}
+
+.toast-icon {
+  font-size: 26px;
+}
+
+.toast-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toast-name {
+  font-weight: 800;
+  letter-spacing: 3px;
+  font-size: 14px;
+  color: var(--pu-color);
+}
+
+.toast-desc {
+  font-size: 11px;
+  color: #bbb;
+}
+
+.freeze-indicator.hidden {
+  display: none;
+}
+
+.freeze-indicator .label {
+  color: #4fc3f7;
+}
+
+#freeze-time {
+  font-family: 'Courier New', Courier, monospace;
+  margin-left: 4px;
+}
+
+.freeze-track {
+  height: 8px;
+  background: #1a1a25;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.freeze-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #4fc3f7, #e1f5fe);
+}
+
+.powerup-legend ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.powerup-legend li {
+  font-size: 12px;
+  color: #888;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
