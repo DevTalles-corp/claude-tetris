@@ -97,8 +97,8 @@ body {
 
 #board {
   display: block;
-  border: 1px solid var(--border);
-  background: var(--board-bg);
+  border: 1px solid var(--canvas-border, var(--border));
+  background: var(--canvas-bg, var(--board-bg));
   border-radius: 4px;
   box-shadow: 0 0 40px var(--shadow);
 }
@@ -135,8 +135,8 @@ body {
 
 #next-canvas {
   display: block;
-  border: 1px solid var(--border);
-  background: var(--board-bg);
+  border: 1px solid var(--canvas-border, var(--border));
+  background: var(--canvas-bg, var(--board-bg));
   border-radius: 4px;
 }
 
@@ -370,6 +370,7 @@ kbd {
   gap: 8px;
 }
 
+#skin-select,
 #mute-toggle,
 #theme-toggle {
   background: var(--board-bg);
@@ -382,7 +383,71 @@ kbd {
   cursor: pointer;
 }
 
+#skin-select:hover,
 #mute-toggle:hover,
 #theme-toggle:hover {
   border-color: var(--accent);
+}
+
+/* ---- Skins ----
+   Solo los canvas usan --canvas-bg/--canvas-border: así los botones y textos
+   conservan contraste en cualquier combinación de tema y skin. Van al final para ganar a los temas. */
+#skin-select {
+  font-family: inherit;
+  appearance: none;
+  padding-right: 28px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+[data-skin="neon"] {
+  --canvas-bg: #000000;
+  --canvas-border: #00f0ff;
+  --grid: #12122a;
+}
+
+[data-skin="pastel"] {
+  --canvas-bg: #fcf4fb;
+  --canvas-border: #e0cfe6;
+  --grid: #f0e3f1;
+  --accent: #b05fc4;
+  --accent-hover: #c47ad6;
+  --accent-glow: rgba(176, 95, 196, 0.3);
+  --accent-contrast: #ffffff;
+}
+
+[data-skin="pixel"] {
+  --canvas-bg: #0b1020;
+  --canvas-border: #4a5a99;
+  --grid: #1a2340;
+}
+
+[data-skin="neon"][data-theme="dark"] {
+  --accent: #00f0ff;
+  --accent-hover: #7af8ff;
+  --accent-glow: rgba(0, 240, 255, 0.55);
+  --accent-contrast: #000000;
+}
+
+[data-skin="pixel"][data-theme="dark"] {
+  --accent: #5be37d;
+  --accent-hover: #8af5a3;
+  --accent-glow: rgba(91, 227, 125, 0.4);
+  --accent-contrast: #0b1020;
+}
+
+[data-skin="neon"] #board {
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.45), inset 0 0 18px rgba(0, 240, 255, 0.15);
+}
+
+[data-skin="pixel"] body,
+[data-skin="pixel"] button,
+[data-skin="pixel"] select {
+  font-family: "Courier New", ui-monospace, monospace;
+}
+
+[data-skin="pixel"] canvas {
+  image-rendering: pixelated;
 }
