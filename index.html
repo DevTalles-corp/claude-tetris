@@ -8,8 +8,21 @@
 </head>
 <body>
   <div class="wrapper">
+    <h1 class="title" aria-label="TETRIS">
+      <span style="color:#4dd0e1">T</span><span style="color:#ffd54f">E</span><span style="color:#ba68c8">T</span><span style="color:#81c784">R</span><span style="color:#e57373">I</span><span style="color:#ffb74d">S</span>
+    </h1>
+
     <div class="game-container">
-      <canvas id="board" width="300" height="600"></canvas>
+      <div class="board-wrap">
+        <canvas id="board" width="300" height="600"></canvas>
+        <div id="powerup-toast" class="powerup-toast" aria-live="polite">
+          <span class="toast-icon"></span>
+          <div class="toast-text">
+            <span class="toast-name"></span>
+            <span class="toast-desc"></span>
+          </div>
+        </div>
+      </div>
 
       <aside class="panel">
         <div class="panel-section">
@@ -28,6 +41,22 @@
         <div class="panel-section">
           <span class="label">NEXT</span>
           <canvas id="next-canvas" width="120" height="120"></canvas>
+        </div>
+
+        <div id="freeze-indicator" class="panel-section freeze-indicator hidden">
+          <span class="label">❄️ FREEZE <span id="freeze-time">5.0s</span></span>
+          <div class="freeze-track"><div id="freeze-bar" class="freeze-bar"></div></div>
+        </div>
+
+        <div class="panel-section powerup-legend">
+          <span class="label">POWER-UPS</span>
+          <ul>
+            <li><span>💣</span> bomba 3×3</li>
+            <li><span>⚡</span> rayo fila/col</li>
+            <li><span>🎨</span> tinte comodín</li>
+            <li><span>🌍</span> gravedad</li>
+            <li><span>❄️</span> congelar 5 s</li>
+          </ul>
         </div>
 
         <div class="panel-section controls">
@@ -52,6 +81,7 @@
     </div>
   </div>
 
+  <script src="powerups.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
