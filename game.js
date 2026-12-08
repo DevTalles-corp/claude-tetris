@@ -33,6 +33,7 @@ const PIECES = [
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
 const TSPIN_SCORES = [400, 800, 1200, 1600]; // indexado por líneas (0-3)
+const EXTRA_LINE_SCORE = 300; // por cada línea más allá de 4 (power-ups Gravedad/Tinte)
 const MAX_COMBO_MULT = 8;
 const MAX_START_LEVEL = 15;
 const RESUME_GUARD_MS = 250;
@@ -413,12 +414,12 @@ function isRowComplete(row) {
   return empty <= wild;
 }
 
-// Borra filas completas y devuelve los índices (aprox.) de las filas borradas.
+// Borra filas completas y devuelve los índices originales de las filas borradas.
 function clearLines() {
   const rows = [];
   for (let r = ROWS - 1; r >= 0; r--) {
     if (isRowComplete(board[r])) {
-      rows.push(r);
+      rows.push(r - rows.length); // posición de la fila antes de borrar las de abajo
       board.splice(r, 1);
       hidden.splice(r, 1);
       board.unshift(new Array(COLS).fill(0));
@@ -504,11 +505,13 @@ function applyScore(cleared, tspin, perfect, rows) {
     if (Math.floor(lines / LINES_PER_POWER) > prevPowerStep) pendingPower = true;
   }
 
-  const base = tspin ? (TSPIN_SCORES[cleared] || 0) : (LINE_SCORES[cleared] || 0);
+  // Con power-ups se pueden borrar más filas de las que cubren las tablas.
+  const lineBase = cleared > 4 ? LINE_SCORES[4] + (cleared - 4) * EXTRA_LINE_SCORE : LINE_SCORES[cleared];
+  const base = tspin ? Math.max(TSPIN_SCORES[Math.min(cleared, 3)], lineBase) : lineBase;
   let pts = base * level;
 
   if (tspin) {
-    addText(cleared ? `T-SPIN ${['', 'SINGLE', 'DOUBLE', 'TRIPLE'][cleared]}` : 'T-SPIN', '#ba68c8');
+    addText(cleared ? `T-SPIN ${['', 'SINGLE', 'DOUBLE', 'TRIPLE'][Math.min(cleared, 3)]}` : 'T-SPIN', '#ba68c8');
     sfx.tspin();
   }
 
@@ -516,9 +519,10 @@ function applyScore(cleared, tspin, perfect, rows) {
     const mult = Math.min(combo + 1, MAX_COMBO_MULT);
     pts *= mult;
     if (cleared === 4) addText('TETRIS', '#4dd0e1');
+    else if (cleared > 4) addText(`${cleared} LÍNEAS`, '#4dd0e1');
     if (combo >= 1) addText(`COMBO x${mult}`, '#ffd54f');
 
-    const difficult = tspin || cleared === 4;
+    const difficult = tspin || cleared >= 4;
     if (difficult) {
       if (b2b) {
         pts = Math.round(pts * 1.5);
@@ -568,6 +572,12 @@ function softDrop() {
 }
 
 function lockPiece() {
+  // Lock out: la basura puede empujar la pieza sobre el tablero; fijarla ahí termina la partida.
+  if (current.shape.some((row, r) => current.y + r < 0 && row.some(v => v))) {
+    updateHUD();
+    finish(false);
+    return;
+  }
   const tspin = isTSpin();
   merge();
   if (current.power) applyPower(current);
@@ -1077,7 +1087,9 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (paused) { blockedKeys.add(e.code); return; } // menú abierto: el juego no recibe input
-  if (gameOver || blockedKeys.has(e.code) || performance.now() < inputBlockedUntil) return;
+  if (gameOver) return;
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); // no desplazar la página
+  if (blockedKeys.has(e.code) || performance.now() < inputBlockedUntil) return;
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) { current.x--; lastMoveWasRotate = false; }
@@ -1093,8 +1105,7 @@ document.addEventListener('keydown', e => {
       tryRotate();
       break;
     case 'Space':
-      e.preventDefault();
-      hardDrop();
+      if (!e.repeat) hardDrop(); // mantener pulsado no suelta varias piezas
       break;
   }
   if (!gameOver) updateHUD();
