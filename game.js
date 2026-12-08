@@ -34,6 +34,8 @@ const PIECES = [
 const LINE_SCORES = [0, 100, 300, 500, 800];
 const TSPIN_SCORES = [400, 800, 1200, 1600]; // indexado por líneas (0-3)
 const MAX_COMBO_MULT = 8;
+const MAX_START_LEVEL = 15;
+const RESUME_GUARD_MS = 250;
 const PERFECT_CLEAR_BONUS = 3000;
 const LINES_PER_POWER = 5;
 const FREEZE_MS = 5000;
@@ -78,6 +80,15 @@ const menuBtn = document.getElementById('menu-btn');
 const menu = document.getElementById('menu');
 const menuMain = document.getElementById('menu-main');
 const challengeList = document.getElementById('challenge-list');
+const pauseMenu = document.getElementById('pause-menu');
+const pauseResumeBtn = document.getElementById('pause-resume');
+const pauseRestartBtn = document.getElementById('pause-restart');
+const pauseControlsBtn = document.getElementById('pause-controls');
+const pauseControlsList = document.getElementById('pause-controls-list');
+const levelDownBtn = document.getElementById('level-down');
+const levelUpBtn = document.getElementById('level-up');
+const startLevelValue = document.getElementById('start-level-value');
+const startLevelHint = document.getElementById('start-level-hint');
 const themeToggle = document.getElementById('theme-toggle');
 const muteToggle = document.getElementById('mute-toggle');
 
@@ -86,6 +97,9 @@ let gridColor = '#22222e';
 let board, hidden, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let baseLevel, combo, b2b, lastMoveWasRotate, pendingPower, freezeMs, effects, challenge, mode, challengeIdx;
 let muted = false;
+let startLevelPref = 1;       // nivel inicial elegido en el menú de pausa (próxima partida)
+let inputBlockedUntil = 0;    // ms: ignora teclas de juego justo después de reanudar
+const blockedKeys = new Set(); // teclas pulsadas durante la pausa: ignoradas hasta soltarlas
 let audioCtx = null;
 
 function createBoard() {
@@ -659,16 +673,42 @@ function endGame() {
   finish(false);
 }
 
+function updateStartLevelUI() {
+  startLevelValue.textContent = startLevelPref;
+  levelDownBtn.disabled = startLevelPref <= 1;
+  levelUpBtn.disabled = startLevelPref >= MAX_START_LEVEL;
+  const fixed = challenge && challenge.def.startLevel;
+  startLevelHint.textContent = fixed
+    ? `Este desafío fija el nivel ${fixed}`
+    : 'Se aplica al reiniciar';
+}
+
+function openPauseMenu() {
+  pauseControlsList.classList.add('hidden');
+  pauseControlsBtn.setAttribute('aria-expanded', 'false');
+  pauseControlsBtn.textContent = 'Ver controles';
+  updateStartLevelUI();
+  pauseMenu.classList.remove('hidden');
+  pauseResumeBtn.focus();
+}
+
+function closePauseMenu() {
+  pauseMenu.classList.add('hidden');
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+}
+
 function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
-    overlay.classList.add('hidden');
+    closePauseMenu();
+    inputBlockedUntil = performance.now() + RESUME_GUARD_MS;
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    showOverlay('PAUSA', '', false, false);
+    draw();
+    openPauseMenu();
   }
 }
 
@@ -706,7 +746,7 @@ function init(modeName, idx) {
   challengeIdx = idx || 0;
   const def = mode === 'challenge' ? CHALLENGES[challengeIdx] : null;
   challenge = def ? { def, idx: challengeIdx, elapsed: 0, garbageAccum: 0 } : null;
-  baseLevel = (def && def.startLevel) || 1;
+  baseLevel = (def && def.startLevel) || startLevelPref;
 
   board = createBoard();
   hidden = createHidden();
@@ -731,6 +771,7 @@ function init(modeName, idx) {
   updateStatus();
   overlay.classList.add('hidden');
   menu.classList.add('hidden');
+  closePauseMenu();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
@@ -740,6 +781,7 @@ function showMenu() {
   cancelAnimationFrame(animId);
   gameOver = true; // bloquea el input mientras el menú está abierto
   overlay.classList.add('hidden');
+  closePauseMenu();
   challengeList.classList.add('hidden');
   menuMain.classList.remove('hidden');
   menu.classList.remove('hidden');
@@ -781,10 +823,35 @@ buildChallengeList();
 
 document.addEventListener('pointerdown', ensureAudio);
 
+pauseResumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', () => {
+  inputBlockedUntil = performance.now() + RESUME_GUARD_MS;
+  init(mode, challengeIdx);
+});
+pauseControlsBtn.addEventListener('click', () => {
+  const open = pauseControlsList.classList.toggle('hidden') === false;
+  pauseControlsBtn.setAttribute('aria-expanded', String(open));
+  pauseControlsBtn.textContent = open ? 'Ocultar controles' : 'Ver controles';
+});
+levelDownBtn.addEventListener('click', () => {
+  startLevelPref = Math.max(1, startLevelPref - 1);
+  updateStartLevelUI();
+});
+levelUpBtn.addEventListener('click', () => {
+  startLevelPref = Math.min(MAX_START_LEVEL, startLevelPref + 1);
+  updateStartLevelUI();
+});
+
+document.addEventListener('keyup', e => blockedKeys.delete(e.code));
+
 document.addEventListener('keydown', e => {
   ensureAudio();
-  if (e.code === 'KeyP') { togglePause(); return; }
-  if (paused || gameOver) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat) togglePause();
+    return;
+  }
+  if (paused) { blockedKeys.add(e.code); return; } // menú abierto: el juego no recibe input
+  if (gameOver || blockedKeys.has(e.code) || performance.now() < inputBlockedUntil) return;
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) { current.x--; lastMoveWasRotate = false; }
