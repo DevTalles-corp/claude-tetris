@@ -55,7 +55,7 @@
             <li><kbd>↑</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> pausa</li>
           </ul>
         </div>
       </aside>
@@ -68,6 +68,33 @@
         <button id="next-btn" class="btn hidden" type="button">Siguiente nivel</button>
         <button id="restart-btn" class="btn" type="button">Reiniciar</button>
         <button id="menu-btn" class="btn btn-secondary" type="button">Menú</button>
+      </div>
+    </div>
+
+    <div id="pause-menu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="overlay-box">
+        <p id="pause-title">PAUSA</p>
+        <div id="pause-main" class="menu-group">
+          <button id="pause-resume" class="btn" type="button">Reanudar</button>
+          <button id="pause-restart" class="btn btn-secondary" type="button">Reiniciar</button>
+          <button id="pause-controls" class="btn btn-secondary" type="button" aria-expanded="false">Ver controles</button>
+          <ul id="pause-controls-list" class="pause-controls hidden">
+            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+            <li><kbd>↑</kbd> / <kbd>X</kbd> rotar</li>
+            <li><kbd>↓</kbd> bajar</li>
+            <li><kbd>Space</kbd> caída</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> pausa</li>
+          </ul>
+          <div class="level-picker">
+            <span class="label" id="start-level-label">Nivel inicial</span>
+            <div class="stepper" role="group" aria-labelledby="start-level-label">
+              <button id="level-down" class="btn btn-secondary" type="button" aria-label="Bajar nivel inicial">−</button>
+              <span id="start-level-value" aria-live="polite">1</span>
+              <button id="level-up" class="btn btn-secondary" type="button" aria-label="Subir nivel inicial">+</button>
+            </div>
+            <small id="start-level-hint">Se aplica al reiniciar</small>
+          </div>
+        </div>
       </div>
     </div>
 
