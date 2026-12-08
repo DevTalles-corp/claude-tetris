@@ -66,6 +66,14 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <form id="record-form" class="record-form hidden" autocomplete="off">
+          <p id="record-msg" class="record-msg"></p>
+          <div class="record-row">
+            <input id="record-name" type="text" maxlength="12" placeholder="Tu nombre" aria-label="Nombre del jugador" />
+            <button id="record-save" class="btn" type="submit">Guardar</button>
+          </div>
+        </form>
+        <div id="overlay-records" class="records hidden"></div>
         <button id="next-btn" class="btn hidden" type="button">Siguiente nivel</button>
         <button id="restart-btn" class="btn" type="button">Reiniciar</button>
         <button id="menu-btn" class="btn btn-secondary" type="button">Menú</button>
@@ -105,6 +113,8 @@
         <div id="menu-main" class="menu-group">
           <button id="menu-classic" class="btn" type="button">Clásico</button>
           <button id="menu-challenge" class="btn" type="button">Desafío</button>
+          <div id="menu-records" class="records"></div>
+          <button id="reset-records" class="btn btn-secondary btn-sm" type="button">Resetear records</button>
         </div>
         <div id="challenge-list" class="menu-group hidden"></div>
       </div>

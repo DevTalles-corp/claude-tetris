@@ -389,6 +389,120 @@ kbd {
   border-color: var(--accent);
 }
 
+/* ---- Records ---- */
+.records {
+  width: 240px;
+  padding: 10px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--board-bg);
+  font-size: 12px;
+  text-align: left;
+}
+
+#menu-records {
+  margin-top: 6px;
+}
+
+.records-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--label);
+  text-align: center;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.records ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.records li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--text);
+}
+
+.records li.empty {
+  color: var(--muted);
+}
+
+.records li.new {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+.records-stats {
+  margin-top: 8px;
+  padding: 6px 8px 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.record-form {
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.record-msg {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.record-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.record-row .btn {
+  padding: 8px 14px;
+}
+
+.record-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--board-bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.record-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn-sm {
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+#reset-records:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
 /* ---- Skins ----
    Solo los canvas usan --canvas-bg/--canvas-border: así los botones y textos
    conservan contraste en cualquier combinación de tema y skin. Van al final para ganar a los temas. */
