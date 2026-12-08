@@ -7,55 +7,69 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="toolbar">
-    <button id="mute-toggle" type="button" aria-label="Silenciar sonido" aria-pressed="false">🔊</button>
-    <button id="theme-toggle" type="button" aria-label="Cambiar tema" aria-pressed="false">☀ Claro</button>
-  </div>
-  <h1 class="game-title">TETRIS</h1>
-  <div class="wrapper">
+  <header class="topbar">
+    <h1 class="game-title" aria-label="Tetris">
+      <svg viewBox="0 0 23 5" aria-hidden="true">
+        <g class="l1"><rect x="0" y="0" width=".9" height=".9"/><rect x="1" y="0" width=".9" height=".9"/><rect x="2" y="0" width=".9" height=".9"/><rect x="1" y="1" width=".9" height=".9"/><rect x="1" y="2" width=".9" height=".9"/><rect x="1" y="3" width=".9" height=".9"/><rect x="1" y="4" width=".9" height=".9"/></g>
+        <g class="l2"><rect x="4" y="0" width=".9" height=".9"/><rect x="5" y="0" width=".9" height=".9"/><rect x="6" y="0" width=".9" height=".9"/><rect x="4" y="1" width=".9" height=".9"/><rect x="4" y="2" width=".9" height=".9"/><rect x="5" y="2" width=".9" height=".9"/><rect x="4" y="3" width=".9" height=".9"/><rect x="4" y="4" width=".9" height=".9"/><rect x="5" y="4" width=".9" height=".9"/><rect x="6" y="4" width=".9" height=".9"/></g>
+        <g class="l3"><rect x="8" y="0" width=".9" height=".9"/><rect x="9" y="0" width=".9" height=".9"/><rect x="10" y="0" width=".9" height=".9"/><rect x="9" y="1" width=".9" height=".9"/><rect x="9" y="2" width=".9" height=".9"/><rect x="9" y="3" width=".9" height=".9"/><rect x="9" y="4" width=".9" height=".9"/></g>
+        <g class="l4"><rect x="12" y="0" width=".9" height=".9"/><rect x="13" y="0" width=".9" height=".9"/><rect x="12" y="1" width=".9" height=".9"/><rect x="14" y="1" width=".9" height=".9"/><rect x="12" y="2" width=".9" height=".9"/><rect x="13" y="2" width=".9" height=".9"/><rect x="12" y="3" width=".9" height=".9"/><rect x="14" y="3" width=".9" height=".9"/><rect x="12" y="4" width=".9" height=".9"/><rect x="14" y="4" width=".9" height=".9"/></g>
+        <g class="l5"><rect x="16" y="0" width=".9" height=".9"/><rect x="17" y="0" width=".9" height=".9"/><rect x="18" y="0" width=".9" height=".9"/><rect x="17" y="1" width=".9" height=".9"/><rect x="17" y="2" width=".9" height=".9"/><rect x="17" y="3" width=".9" height=".9"/><rect x="16" y="4" width=".9" height=".9"/><rect x="17" y="4" width=".9" height=".9"/><rect x="18" y="4" width=".9" height=".9"/></g>
+        <g class="l6"><rect x="21" y="0" width=".9" height=".9"/><rect x="22" y="0" width=".9" height=".9"/><rect x="20" y="1" width=".9" height=".9"/><rect x="21" y="2" width=".9" height=".9"/><rect x="22" y="3" width=".9" height=".9"/><rect x="20" y="4" width=".9" height=".9"/><rect x="21" y="4" width=".9" height=".9"/></g>
+      </svg>
+    </h1>
+    <div class="toolbar">
+      <select id="skin-select" aria-label="Cambiar skin"></select>
+      <button id="mute-toggle" type="button" aria-label="Silenciar sonido" aria-pressed="false">🔊</button>
+      <button id="theme-toggle" type="button" aria-label="Cambiar tema" aria-pressed="false">☀ Claro</button>
+    </div>
+  </header>
+  <main class="wrapper">
     <div class="game-container">
-      <canvas id="board" width="300" height="600"></canvas>
-
-      <aside class="panel">
-        <div class="panel-section">
-          <span class="label">SCORE</span>
-          <span class="value" id="score">0</span>
+      <aside class="panel panel-stats">
+        <div class="panel-section score-section">
+          <span class="label">Puntuación</span>
+          <span class="value value-lg" id="score">0</span>
         </div>
-        <div class="panel-section">
-          <span class="label">LINES</span>
+        <div class="stat-row">
+          <span class="label">Líneas</span>
           <span class="value" id="lines">0</span>
         </div>
-        <div class="panel-section">
-          <span class="label">LEVEL</span>
+        <div class="stat-row">
+          <span class="label">Nivel</span>
           <span class="value" id="level">1</span>
         </div>
-        <div class="panel-section">
-          <span class="label">COMBO</span>
+        <div class="stat-row">
+          <span class="label">Combo</span>
           <span class="value" id="combo">-</span>
         </div>
 
-        <div class="panel-section">
-          <span class="label">NEXT</span>
-          <canvas id="next-canvas" width="120" height="120"></canvas>
-        </div>
-
-        <div class="panel-section hidden" id="objective-section">
-          <span class="label">OBJETIVO</span>
+        <div class="panel-section card hidden" id="objective-section">
+          <span class="label">Objetivo</span>
           <span class="objective-text" id="objective"></span>
-          <span class="value value-sm" id="timer"></span>
+          <span class="value" id="timer"></span>
           <span class="objective-text" id="progress"></span>
+        </div>
+      </aside>
+
+      <canvas id="board" width="300" height="600"></canvas>
+
+      <aside class="panel panel-side">
+        <div class="panel-section">
+          <span class="label">Siguiente</span>
+          <canvas id="next-canvas" width="120" height="120"></canvas>
         </div>
 
         <div class="panel-section status" id="status" aria-live="polite"></div>
 
         <div class="panel-section controls">
-          <span class="label">CONTROLS</span>
+          <span class="label">Controles</span>
           <ul>
-            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
-            <li><kbd>↑</kbd> rotar</li>
-            <li><kbd>↓</kbd> bajar</li>
-            <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><span><kbd>←</kbd><kbd>→</kbd></span> mover</li>
+            <li><span><kbd>↑</kbd><kbd>X</kbd></span> rotar</li>
+            <li><span><kbd>↓</kbd></span> bajar</li>
+            <li><span><kbd>Space</kbd></span> caída</li>
+            <li><span><kbd>P</kbd><kbd>Esc</kbd></span> pausa</li>
           </ul>
         </div>
       </aside>
@@ -65,23 +79,60 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <form id="record-form" class="record-form hidden" autocomplete="off">
+          <p id="record-msg" class="record-msg"></p>
+          <div class="record-row">
+            <input id="record-name" type="text" maxlength="12" placeholder="Tu nombre" aria-label="Nombre del jugador" />
+            <button id="record-save" class="btn" type="submit">Guardar</button>
+          </div>
+        </form>
+        <div id="overlay-records" class="records hidden"></div>
         <button id="next-btn" class="btn hidden" type="button">Siguiente nivel</button>
         <button id="restart-btn" class="btn" type="button">Reiniciar</button>
         <button id="menu-btn" class="btn btn-secondary" type="button">Menú</button>
       </div>
     </div>
 
+    <div id="pause-menu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="overlay-box">
+        <p id="pause-title">PAUSA</p>
+        <div id="pause-main" class="menu-group">
+          <button id="pause-resume" class="btn" type="button">Reanudar</button>
+          <button id="pause-restart" class="btn btn-secondary" type="button">Reiniciar</button>
+          <button id="pause-controls" class="btn btn-secondary" type="button" aria-expanded="false">Ver controles</button>
+          <ul id="pause-controls-list" class="pause-controls hidden">
+            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+            <li><kbd>↑</kbd> / <kbd>X</kbd> rotar</li>
+            <li><kbd>↓</kbd> bajar</li>
+            <li><kbd>Space</kbd> caída</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> pausa</li>
+          </ul>
+          <div class="level-picker">
+            <span class="label" id="start-level-label">Nivel inicial</span>
+            <div class="stepper" role="group" aria-labelledby="start-level-label">
+              <button id="level-down" class="btn btn-secondary" type="button" aria-label="Bajar nivel inicial">−</button>
+              <span id="start-level-value" aria-live="polite">1</span>
+              <button id="level-up" class="btn btn-secondary" type="button" aria-label="Subir nivel inicial">+</button>
+            </div>
+            <small id="start-level-hint">Se aplica al reiniciar</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="menu" class="overlay hidden">
       <div class="overlay-box">
-        <p class="menu-title">TETRIS</p>
+        <p class="menu-title">Elige un modo</p>
         <div id="menu-main" class="menu-group">
           <button id="menu-classic" class="btn" type="button">Clásico</button>
           <button id="menu-challenge" class="btn" type="button">Desafío</button>
+          <div id="menu-records" class="records"></div>
+          <button id="reset-records" class="btn btn-secondary btn-sm" type="button">Borrar récords</button>
         </div>
         <div id="challenge-list" class="menu-group hidden"></div>
       </div>
     </div>
-  </div>
+  </main>
 
   <script src="game.js"></script>
 </body>

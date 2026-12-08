@@ -34,6 +34,8 @@ const PIECES = [
 const LINE_SCORES = [0, 100, 300, 500, 800];
 const TSPIN_SCORES = [400, 800, 1200, 1600]; // indexado por líneas (0-3)
 const MAX_COMBO_MULT = 8;
+const MAX_START_LEVEL = 15;
+const RESUME_GUARD_MS = 250;
 const PERFECT_CLEAR_BONUS = 3000;
 const LINES_PER_POWER = 5;
 const FREEZE_MS = 5000;
@@ -55,6 +57,96 @@ const CHALLENGES = [
   { title: 'Fantasma', goal: 'Limpia 15 líneas: las piezas se vuelven invisibles al caer', targetLines: 15, invisible: true },
   { title: 'Inverso', goal: 'Limpia 30 líneas con rotación inversa (nivel 5)', targetLines: 30, startLevel: 5, inverseRotation: true },
 ];
+
+// ---- Skins: cada una aporta paleta (null = COLORS base) y función `paint` ----
+function roundedRectPath(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+const SKINS = {
+  retro: {
+    label: 'Retro',
+    colors: null,
+    paint(context, px, py, size, fill) {
+      context.fillStyle = fill;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      context.fillStyle = 'rgba(255,255,255,0.12)';
+      context.fillRect(px + 1, py + 1, size - 2, 4);
+    },
+  },
+  neon: {
+    label: 'Neon',
+    colors: [null, '#00f0ff', '#fff200', '#d500f9', '#39ff14', '#ff1744', '#2979ff', '#ff9100', '#ffffff', '#8c8c9e'],
+    paint(context, px, py, size, fill, color) {
+      context.shadowColor = color;
+      context.shadowBlur = 12;
+      context.fillStyle = 'rgba(0,0,0,0.85)';
+      context.fillRect(px + 3, py + 3, size - 6, size - 6);
+      context.strokeStyle = fill;
+      context.lineWidth = 2;
+      context.strokeRect(px + 3, py + 3, size - 6, size - 6);
+      context.shadowBlur = 0;
+      const alpha = context.globalAlpha;
+      context.globalCompositeOperation = 'lighter';
+      context.fillStyle = fill;
+      context.globalAlpha = alpha * 0.28;
+      context.fillRect(px + 5, py + 5, size - 10, size - 10);
+      context.globalCompositeOperation = 'source-over';
+      context.globalAlpha = alpha;
+    },
+  },
+  pastel: {
+    label: 'Pastel',
+    ghostAlpha: 0.5,
+    colors: [null, '#a8e6ef', '#fff1a8', '#d9b8ee', '#b9ecbf', '#f6b6b6', '#b6d4f6', '#ffd2a1', '#ffffff', '#c9c9d6'],
+    paint(context, px, py, size, fill) {
+      const r = size * 0.28;
+      context.fillStyle = fill;
+      roundedRectPath(context, px + 1.5, py + 1.5, size - 3, size - 3, r);
+      context.fill();
+      context.fillStyle = 'rgba(255,255,255,0.45)';
+      roundedRectPath(context, px + size * 0.2, py + size * 0.16, size * 0.42, size * 0.16, size * 0.08);
+      context.fill();
+    },
+  },
+  pixel: {
+    label: 'Pixel art',
+    colors: [null, '#3ec8d8', '#f2c22e', '#a24bc4', '#4cae4f', '#d6403f', '#4f86d6', '#e8872a', '#ffffff', '#6c6c80'],
+    paint(context, px, py, size, fill) {
+      const u = Math.max(2, Math.floor(size / 10)); // "píxel" lógico
+      context.fillStyle = fill;
+      context.fillRect(px, py, size, size);
+      // textura: damero de píxeles claros/oscuros
+      for (let y = u; y < size - u; y += u)
+        for (let x = u; x < size - u; x += u) {
+          const k = ((x / u) + (y / u)) % 2;
+          context.fillStyle = k ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)';
+          context.fillRect(px + x, py + y, u, u);
+        }
+      // bisel: claro arriba/izquierda, oscuro abajo/derecha
+      context.fillStyle = 'rgba(255,255,255,0.55)';
+      context.fillRect(px, py, size, u);
+      context.fillRect(px, py, u, size);
+      context.fillStyle = 'rgba(0,0,0,0.45)';
+      context.fillRect(px, py + size - u, size, u);
+      context.fillRect(px + size - u, py, u, size);
+      context.fillStyle = '#000';
+      context.fillRect(px, py, 1, 1);
+    },
+  },
+};
+const SKIN_ORDER = ['retro', 'neon', 'pastel', 'pixel'];
+let skin = 'retro';
+
+function skinColor(idx) {
+  return (SKINS[skin].colors || COLORS)[idx];
+}
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
@@ -78,15 +170,146 @@ const menuBtn = document.getElementById('menu-btn');
 const menu = document.getElementById('menu');
 const menuMain = document.getElementById('menu-main');
 const challengeList = document.getElementById('challenge-list');
+const pauseMenu = document.getElementById('pause-menu');
+const pauseResumeBtn = document.getElementById('pause-resume');
+const pauseRestartBtn = document.getElementById('pause-restart');
+const pauseControlsBtn = document.getElementById('pause-controls');
+const pauseControlsList = document.getElementById('pause-controls-list');
+const levelDownBtn = document.getElementById('level-down');
+const levelUpBtn = document.getElementById('level-up');
+const startLevelValue = document.getElementById('start-level-value');
+const startLevelHint = document.getElementById('start-level-hint');
 const themeToggle = document.getElementById('theme-toggle');
+const skinSelect = document.getElementById('skin-select');
 const muteToggle = document.getElementById('mute-toggle');
+const recordForm = document.getElementById('record-form');
+const recordMsg = document.getElementById('record-msg');
+const recordName = document.getElementById('record-name');
+const overlayRecords = document.getElementById('overlay-records');
+const menuRecords = document.getElementById('menu-records');
+const resetRecordsBtn = document.getElementById('reset-records');
 
 let gridColor = '#22222e';
 
 let board, hidden, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
-let baseLevel, combo, b2b, lastMoveWasRotate, pendingPower, freezeMs, effects, challenge, mode, challengeIdx;
+let baseLevel, maxCombo, combo, b2b, lastMoveWasRotate, pendingPower, freezeMs, effects, challenge, mode, challengeIdx;
 let muted = false;
+let startLevelPref = 1;       // nivel inicial elegido en el menú de pausa (próxima partida)
+let inputBlockedUntil = 0;    // ms: ignora teclas de juego justo después de reanudar
+const blockedKeys = new Set(); // teclas pulsadas durante la pausa: ignoradas hasta soltarlas
 let audioCtx = null;
+
+// ---- Records (localStorage) ----
+const RECORDS_KEY = 'records';
+const TOP_N = 5;
+let records = loadRecords();
+let pendingScore = null; // { score, lines } esperando nombre en el game over
+
+function loadRecords() {
+  const empty = { top: [], bestCombo: 0, maxLines: 0 };
+  try {
+    const raw = JSON.parse(localStorage.getItem(RECORDS_KEY));
+    if (!raw || !Array.isArray(raw.top)) return empty;
+    return {
+      top: raw.top
+        .filter(e => e && typeof e.name === 'string' && Number.isFinite(e.score))
+        .slice(0, TOP_N),
+      bestCombo: Number(raw.bestCombo) || 0,
+      maxLines: Number(raw.maxLines) || 0,
+    };
+  } catch (e) { return empty; }
+}
+
+function saveRecords() {
+  try { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); } catch (e) {}
+}
+
+// Puesto (0-based) que ocuparía `pts` en el top, o -1 si no entra.
+function rankFor(pts) {
+  if (pts <= 0) return -1;
+  const idx = records.top.findIndex(e => pts > e.score);
+  if (idx !== -1) return idx;
+  return records.top.length < TOP_N ? records.top.length : -1;
+}
+
+function renderRecords(container, highlight) {
+  container.textContent = '';
+  const title = document.createElement('div');
+  title.className = 'records-title';
+  title.textContent = 'Mejores puntuaciones';
+  const ol = document.createElement('ol');
+  for (let i = 0; i < TOP_N; i++) {
+    const e = records.top[i];
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    const pts = document.createElement('span');
+    if (e) {
+      name.textContent = `${i + 1}. ${e.name}`;
+      pts.textContent = e.score.toLocaleString();
+      if (e === highlight) li.classList.add('new');
+    } else {
+      li.classList.add('empty');
+      name.textContent = `${i + 1}. ---`;
+    }
+    li.append(name, pts);
+    ol.appendChild(li);
+  }
+  const stats = document.createElement('div');
+  stats.className = 'records-stats';
+  const bc = document.createElement('span');
+  bc.textContent = `Mejor combo: ${records.bestCombo ? 'x' + records.bestCombo : '-'}`;
+  const ml = document.createElement('span');
+  ml.textContent = `Máx. líneas: ${records.maxLines}`;
+  stats.append(bc, ml);
+  container.append(title, ol, stats);
+}
+
+function renderMenuRecords() {
+  renderRecords(menuRecords);
+}
+
+// Se llama al terminar la partida: actualiza máximos y prepara el formulario de nombre.
+function registerRun() {
+  if (maxCombo > records.bestCombo) records.bestCombo = maxCombo;
+  if (lines > records.maxLines) records.maxLines = lines;
+  saveRecords();
+  const rank = rankFor(score);
+  pendingScore = rank === -1 ? null : { score, lines };
+  recordForm.classList.toggle('hidden', !pendingScore);
+  if (pendingScore) {
+    recordMsg.textContent = `¡Entras en el top! Puesto ${rank + 1}`;
+    recordName.value = lastName();
+  }
+  renderRecords(overlayRecords);
+  overlayRecords.classList.remove('hidden');
+  if (pendingScore) setTimeout(() => recordName.focus(), 0);
+}
+
+function lastName() {
+  try { return localStorage.getItem('playerName') || ''; } catch (e) { return ''; }
+}
+
+function submitRecord() {
+  if (!pendingScore) return;
+  const name = recordName.value.trim().slice(0, 12) || 'Anónimo';
+  const entry = { name, score: pendingScore.score, lines: pendingScore.lines };
+  const rank = rankFor(entry.score);
+  pendingScore = null;
+  if (rank !== -1) {
+    records.top.splice(rank, 0, entry);
+    records.top.length = Math.min(records.top.length, TOP_N);
+    saveRecords();
+  }
+  try { localStorage.setItem('playerName', name); } catch (e) {}
+  recordForm.classList.add('hidden');
+  renderRecords(overlayRecords, entry);
+}
+
+function hideRecordsUI() {
+  pendingScore = null;
+  recordForm.classList.add('hidden');
+  overlayRecords.classList.add('hidden');
+}
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -212,7 +435,7 @@ function boardEmpty() {
 
 function clearCell(r, c) {
   if (r < 0 || r >= ROWS || c < 0 || c >= COLS || !board[r][c]) return;
-  burst(c * BLOCK + BLOCK / 2, r * BLOCK + BLOCK / 2, COLORS[board[r][c]], 4);
+  burst(c * BLOCK + BLOCK / 2, r * BLOCK + BLOCK / 2, skinColor(board[r][c]), 4);
   board[r][c] = 0;
   hidden[r][c] = false;
 }
@@ -269,6 +492,7 @@ function applyPower(piece) {
 // ---- Puntuación, combo y niveles ----
 function applyScore(cleared, tspin, perfect, rows) {
   if (cleared) combo++; else combo = -1;
+  if (combo + 1 > maxCombo && combo >= 1) maxCombo = combo + 1;
 
   if (cleared) {
     for (const r of rows) burst(COLS * BLOCK / 2, r * BLOCK + BLOCK / 2, '#ffffff', 10, COLS * BLOCK);
@@ -548,19 +772,19 @@ function drawBlock(context, x, y, colorIndex, size, alpha, power) {
   if (!colorIndex) return;
   const px = x * size, py = y * size;
   context.globalAlpha = alpha ?? 1;
+  let fill;
   if (colorIndex === WILD) {
     const h = (performance.now() / 8) % 360;
     const g = context.createLinearGradient(px, py, px + size, py + size);
     g.addColorStop(0, `hsl(${h}, 85%, 65%)`);
     g.addColorStop(1, `hsl(${(h + 140) % 360}, 85%, 65%)`);
-    context.fillStyle = g;
+    fill = g;
   } else {
-    context.fillStyle = COLORS[colorIndex];
+    fill = skinColor(colorIndex);
   }
-  context.fillRect(px + 1, py + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(px + 1, py + 1, size - 2, 4);
+  // el glow de neón necesita un color sólido: el comodín usa un tono rotatorio
+  const glow = colorIndex === WILD ? `hsl(${(performance.now() / 8) % 360}, 85%, 65%)` : fill;
+  SKINS[skin].paint(context, px, py, size, fill, glow);
   if (power) {
     const meta = POWER_META[power];
     context.shadowColor = meta.color;
@@ -614,7 +838,7 @@ function draw() {
       if (!hidden[r][c]) drawBlock(ctx, c, r, board[r][c], BLOCK);
 
   // ghost
-  drawPiece(ctx, current, current.x, ghostY(), BLOCK, 0.2, false);
+  drawPiece(ctx, current, current.x, ghostY(), BLOCK, SKINS[skin].ghostAlpha || 0.2, false);
 
   // current piece
   drawPiece(ctx, current, current.x, current.y, BLOCK, 1, true);
@@ -632,6 +856,7 @@ function drawNext() {
 
 // ---- Flujo de partida ----
 function showOverlay(title, sub, win, showNext) {
+  hideRecordsUI();
   overlayTitle.textContent = title;
   overlayTitle.classList.toggle('win', !!win);
   overlayScore.textContent = sub;
@@ -652,6 +877,7 @@ function finish(won, title) {
     hasNext
   );
   if (won) sfx.win(); else sfx.lose();
+  registerRun();
   draw();
 }
 
@@ -659,16 +885,42 @@ function endGame() {
   finish(false);
 }
 
+function updateStartLevelUI() {
+  startLevelValue.textContent = startLevelPref;
+  levelDownBtn.disabled = startLevelPref <= 1;
+  levelUpBtn.disabled = startLevelPref >= MAX_START_LEVEL;
+  const fixed = challenge && challenge.def.startLevel;
+  startLevelHint.textContent = fixed
+    ? `Este desafío fija el nivel ${fixed}`
+    : 'Se aplica al reiniciar';
+}
+
+function openPauseMenu() {
+  pauseControlsList.classList.add('hidden');
+  pauseControlsBtn.setAttribute('aria-expanded', 'false');
+  pauseControlsBtn.textContent = 'Ver controles';
+  updateStartLevelUI();
+  pauseMenu.classList.remove('hidden');
+  pauseResumeBtn.focus();
+}
+
+function closePauseMenu() {
+  pauseMenu.classList.add('hidden');
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+}
+
 function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
-    overlay.classList.add('hidden');
+    closePauseMenu();
+    inputBlockedUntil = performance.now() + RESUME_GUARD_MS;
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    showOverlay('PAUSA', '', false, false);
+    draw();
+    openPauseMenu();
   }
 }
 
@@ -706,7 +958,7 @@ function init(modeName, idx) {
   challengeIdx = idx || 0;
   const def = mode === 'challenge' ? CHALLENGES[challengeIdx] : null;
   challenge = def ? { def, idx: challengeIdx, elapsed: 0, garbageAccum: 0 } : null;
-  baseLevel = (def && def.startLevel) || 1;
+  baseLevel = (def && def.startLevel) || startLevelPref;
 
   board = createBoard();
   hidden = createHidden();
@@ -714,6 +966,7 @@ function init(modeName, idx) {
   lines = 0;
   level = baseLevel;
   combo = -1;
+  maxCombo = 0;
   b2b = false;
   lastMoveWasRotate = false;
   pendingPower = false;
@@ -731,6 +984,7 @@ function init(modeName, idx) {
   updateStatus();
   overlay.classList.add('hidden');
   menu.classList.add('hidden');
+  closePauseMenu();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
@@ -740,6 +994,8 @@ function showMenu() {
   cancelAnimationFrame(animId);
   gameOver = true; // bloquea el input mientras el menú está abierto
   overlay.classList.add('hidden');
+  closePauseMenu();
+  renderMenuRecords();
   challengeList.classList.add('hidden');
   menuMain.classList.remove('hidden');
   menu.classList.remove('hidden');
@@ -779,12 +1035,49 @@ nextBtn.addEventListener('click', () => init('challenge', challengeIdx + 1));
 menuBtn.addEventListener('click', showMenu);
 buildChallengeList();
 
+recordForm.addEventListener('submit', e => {
+  e.preventDefault();
+  submitRecord();
+});
+resetRecordsBtn.addEventListener('click', () => {
+  if (!confirm('¿Borrar todos los récords?')) return;
+  records = { top: [], bestCombo: 0, maxLines: 0 };
+  saveRecords();
+  renderMenuRecords();
+});
+
 document.addEventListener('pointerdown', ensureAudio);
 
+pauseResumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', () => {
+  inputBlockedUntil = performance.now() + RESUME_GUARD_MS;
+  init(mode, challengeIdx);
+});
+pauseControlsBtn.addEventListener('click', () => {
+  const open = pauseControlsList.classList.toggle('hidden') === false;
+  pauseControlsBtn.setAttribute('aria-expanded', String(open));
+  pauseControlsBtn.textContent = open ? 'Ocultar controles' : 'Ver controles';
+});
+levelDownBtn.addEventListener('click', () => {
+  startLevelPref = Math.max(1, startLevelPref - 1);
+  updateStartLevelUI();
+});
+levelUpBtn.addEventListener('click', () => {
+  startLevelPref = Math.min(MAX_START_LEVEL, startLevelPref + 1);
+  updateStartLevelUI();
+});
+
+document.addEventListener('keyup', e => blockedKeys.delete(e.code));
+
 document.addEventListener('keydown', e => {
+  if (e.target instanceof HTMLInputElement) return; // escribir el nombre no dispara atajos
   ensureAudio();
-  if (e.code === 'KeyP') { togglePause(); return; }
-  if (paused || gameOver) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat) togglePause();
+    return;
+  }
+  if (paused) { blockedKeys.add(e.code); return; } // menú abierto: el juego no recibe input
+  if (gameOver || blockedKeys.has(e.code) || performance.now() < inputBlockedUntil) return;
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) { current.x--; lastMoveWasRotate = false; }
@@ -809,6 +1102,26 @@ document.addEventListener('keydown', e => {
 
 let themeAnimTimer;
 
+function refreshGridColor() {
+  gridColor = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || gridColor;
+}
+
+function setSkin(name) {
+  if (!SKINS[name]) name = 'retro';
+  skin = name;
+  document.documentElement.dataset.skin = name;
+  skinSelect.value = name;
+  refreshGridColor();
+  try { localStorage.setItem('skin', name); } catch (e) {}
+  // sin loop activo (pausa/fin/menú) hay que redibujar a mano
+  if (current && (paused || gameOver)) { draw(); drawNext(); }
+}
+
+skinSelect.addEventListener('change', () => {
+  setSkin(skinSelect.value);
+  skinSelect.blur(); // evita que las flechas/Space cambien la skin durante la partida
+});
+
 function setTheme(theme, animate) {
   const root = document.documentElement;
   if (animate) {
@@ -821,7 +1134,7 @@ function setTheme(theme, animate) {
   const isLight = theme === 'light';
   themeToggle.textContent = isLight ? '☾ Oscuro' : '☀ Claro';
   themeToggle.setAttribute('aria-pressed', String(isLight));
-  gridColor = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || gridColor;
+  refreshGridColor();
   try { localStorage.setItem('theme', theme); } catch (e) {}
   // si el juego está en pausa o terminado el loop no corre: redibujar
   if (current && (paused || gameOver)) { draw(); drawNext(); }
@@ -844,9 +1157,20 @@ muteToggle.addEventListener('click', () => {
   muteToggle.blur();
 });
 
+for (const key of SKIN_ORDER) {
+  const opt = document.createElement('option');
+  opt.value = key;
+  opt.textContent = SKINS[key].label;
+  skinSelect.appendChild(opt);
+}
+
 let savedTheme = 'dark';
 try { savedTheme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
 setTheme(savedTheme);
+
+let savedSkin = 'retro';
+try { savedSkin = localStorage.getItem('skin') || 'retro'; } catch (e) {}
+setSkin(savedSkin);
 
 let savedMuted = false;
 try { savedMuted = localStorage.getItem('muted') === '1'; } catch (e) {}
