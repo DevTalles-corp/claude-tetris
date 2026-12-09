@@ -54,7 +54,7 @@ jobs:
       - name: Analizar issue con Claude
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Solo permitimos los comandos de `gh` necesarios; el contenido del
           # issue es texto no confiable y no debe poder ejecutar nada más.
           claude_args: |
