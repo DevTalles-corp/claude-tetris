@@ -58,7 +58,7 @@ jobs:
           # Solo permitimos los comandos de `gh` necesarios; el contenido del
           # issue es texto no confiable y no debe poder ejecutar nada más.
           claude_args: |
-            --allowedTools "Read,Grep,Glob,Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*),Bash(gh label list:*)"
+            --allowedTools "Read,Grep,Glob,Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*),Write,Bash(gh label list:*)"
           prompt: |
             Eres un asistente de triage para este repositorio: un Tetris en
             JavaScript vanilla (HTML5 Canvas + CSS). Lee CLAUDE.md para entender
@@ -90,36 +90,67 @@ jobs:
 
             2. DIAGNÓSTICO. Investiga el código (Read/Grep/Glob) y escribe un
                diagnóstico en español, orientado a que un desarrollador pueda
-               implementar la solución después. NO modifiques código. Usa este
-               formato exacto:
+               implementar la solución después. NO modifiques código.
+
+               FORMATO: todo el comentario debe ser GitHub Flavored Markdown
+               válido, listo para renderizarse en GitHub:
+               - Encabezados con `##` / `###` (nunca negritas como títulos).
+               - Listas con `-` y pasos con `1.`; criterios de aceptación como
+                 checklist de tareas (`- [ ] ...`).
+               - Código, funciones y variables en `backticks`; fragmentos de
+                 código en bloques con cercas y lenguaje (```js).
+               - Referencias a código como rutas relativas con línea, p. ej.
+                 `game.js:120` (no inventes líneas: verifica con Read/Grep).
+               - Una tabla Markdown para el resumen de clasificación.
+               - Secciones largas opcionales dentro de <details><summary>.
+               - Sin HTML adicional, sin texto fuera del Markdown, sin envolver
+                 todo el comentario en un bloque de código.
+
+               Usa esta plantilla (omite secciones que no apliquen):
 
                <!-- claude-triage -->
                ## 🔎 Diagnóstico automático
 
-               **Resumen:** una o dos frases con el problema.
+               > Resumen en una o dos frases del problema.
 
-               **Tipo / severidad:** ...
+               | Campo | Valor |
+               | --- | --- |
+               | **Tipo** | bug / enhancement / question / documentation |
+               | **Área** | gameplay, rendering, ... |
+               | **Prioridad** | alta / media / baja (solo bugs) |
 
-               **Pasos para reproducir:** (los del issue, o inferidos; indica si faltan)
+               ### Pasos para reproducir
+               1. ... (los del issue, o inferidos; indica si faltan)
 
-               **Causa probable:** explicación técnica con referencias a
-               `game.js:LÍNEA` (función y variables involucradas).
+               ### Causa probable
+               Explicación técnica con referencias a `game.js:LÍNEA`, función y
+               variables involucradas; incluye un bloque ```js con el fragmento
+               relevante si ayuda.
 
-               **Archivos/funciones a modificar:** lista concreta.
+               ### Archivos y funciones a modificar
+               - `game.js` → `funcion()`: qué cambiar
 
-               **Propuesta de solución:** pasos claros y breves; menciona
-               riesgos o efectos secundarios (p. ej. el guard `paused || gameOver`,
-               reinicio de `lastTime`, etc. si aplican).
+               ### Propuesta de solución
+               1. Pasos claros y breves.
 
-               **Criterios de aceptación:** lista verificable manualmente en el
-               navegador (no hay tests).
+               > [!NOTE]
+               > Riesgos o efectos secundarios (p. ej. el guard
+               > `paused || gameOver`, reinicio de `lastTime`) si aplican.
 
-               **Dudas / información faltante:** preguntas para el autor, si hay.
+               ### Criterios de aceptación
+               - [ ] Verificable manualmente en el navegador (no hay tests).
+
+               ### Dudas / información faltante
+               - Preguntas para el autor, si hay.
 
                Si el issue es una pregunta o una propuesta poco clara, adapta
-               las secciones pero conserva el marcador `<!-- claude-triage -->`.
+               las secciones pero conserva el marcador `<!-- claude-triage -->`
+               en la primera línea y el formato Markdown.
 
-            3. PUBLICAR. Si ya existe un comentario tuyo con el marcador
-               `<!-- claude-triage -->`, actualízalo en lugar de crear otro:
-                 gh issue comment ${{ github.event.issue.number }} --edit-last --create-if-none --body "..."
+            3. PUBLICAR. Escribe el Markdown con la herramienta Write en
+               $RUNNER_TEMP/diagnostico.md (ruta absoluta; preserva saltos de
+               línea y backticks) y publícalo con --body-file, no con --body. Si ya existe un
+               comentario tuyo con el marcador, actualízalo en lugar de crear
+               otro:
+                 gh issue comment ${{ github.event.issue.number }} --edit-last --create-if-none --body-file "$RUNNER_TEMP/diagnostico.md"
                Publica un único comentario.
