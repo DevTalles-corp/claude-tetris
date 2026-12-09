@@ -11,6 +11,25 @@
 
   <div class="wrapper">
     <div class="game-container">
+      <aside class="panel panel-left">
+        <div class="panel-section">
+          <span class="label">HOLD</span>
+          <canvas id="hold-canvas" class="preview" width="120" height="120"></canvas>
+        </div>
+
+        <div class="panel-section">
+          <span class="label">NEXT</span>
+          <canvas id="next-canvas" class="preview" width="120" height="120"></canvas>
+          <canvas id="peek-canvas" class="preview hidden" width="120" height="120"></canvas>
+        </div>
+
+        <div class="panel-section">
+          <span class="label">ENERGÍA</span>
+          <div class="energy"><div id="energy-fill"></div></div>
+          <span class="small" id="energy-text">0%</span>
+        </div>
+      </aside>
+
       <canvas id="board" width="300" height="600"></canvas>
 
       <aside class="panel">
@@ -26,10 +45,16 @@
           <span class="label">LEVEL</span>
           <span class="value" id="level">1</span>
         </div>
-
         <div class="panel-section">
-          <span class="label">NEXT</span>
-          <canvas id="next-canvas" width="120" height="120"></canvas>
+          <span class="label">COMBO</span>
+          <span class="value" id="combo">—</span>
+        </div>
+        <div class="panel-section hidden" id="timer-section">
+          <span class="label">MODO</span>
+          <span class="small strong" id="timer"></span>
+        </div>
+        <div class="panel-section">
+          <span class="small strong" id="status"></span>
         </div>
 
         <div class="panel-section controls">
@@ -39,7 +64,10 @@
             <li><kbd>↑</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
+            <li><kbd>C</kbd><kbd>Shift</kbd> hold</li>
+            <li><kbd>E</kbd> habilidad</li>
             <li><kbd>P</kbd> pausa</li>
+            <li><kbd>M</kbd> sonido</li>
           </ul>
         </div>
       </aside>
@@ -49,11 +77,19 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <div id="mode-list" class="choices hidden"></div>
+        <div id="ability-list" class="choices hidden"></div>
         <button id="restart-btn">Reiniciar</button>
+        <button id="menu-btn" class="secondary">Menú</button>
       </div>
     </div>
   </div>
 
+  <script src="pieces.js"></script>
+  <script src="audio.js"></script>
+  <script src="fx.js"></script>
+  <script src="modes.js"></script>
+  <script src="abilities.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
