@@ -18,7 +18,7 @@ const COLORS = [
   '#ba68c8', // 3 T - purple
   '#81c784', // 4 S - green
   '#e57373', // 5 Z - red
-  '#7986cb', // 6 J - indigo
+  '#ff8a50', // 6 J - orange
   '#ffb74d', // 7 L - orange
   '#4db6ac', // 8 + (pentominó)
   '#f06292', // 9 U (pentominó)

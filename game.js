@@ -42,6 +42,9 @@ let mode, modeId = 'classic';
 const timers = {};
 
 // ---------- Utilidades ----------
+const themeBtn = document.getElementById('theme-toggle');
+let gridColor = '#22222e';
+let blockShine = 'rgba(255,255,255,0.12)';
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -96,8 +99,13 @@ function rotateCCW(shape) {
 function tryRotate() {
   const dir = mode.rotateDir ? mode.rotateDir(level) : 1;
   const rotated = dir < 0 ? rotateCCW(current.shape) : rotateCW(current.shape);
-  const kicks = [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0]];
-  if (current.type >= 8) kicks.push([0, -1], [-1, -1], [1, -1], [0, -2]); // piezas grandes
+  // Pares [dx, dy]: primero kicks horizontales, luego los mismos desplazados hacia arriba
+  // (dy negativo) para casos con bloques apilados junto a la pared.
+  const kicks = [
+    [0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0],
+    [0, -1], [-1, -1], [1, -1], [-2, -1], [2, -1],
+    [0, -2], [-1, -2], [1, -2], [-2, -2], [2, -2],
+  ];
   for (const [dx, dy] of kicks) {
     if (!collide(rotated, current.x + dx, current.y + dy)) {
       current.shape = rotated;
@@ -376,7 +384,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
   context.globalAlpha = alpha ?? 1;
   context.fillStyle = COLORS[colorIndex];
   context.fillRect(px + 1, py + 1, size - 2, size - 2);
-  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillStyle = blockShine;
   context.fillRect(px + 1, py + 1, size - 2, Math.max(2, size / 7));
 
   if (colorIndex === FIXED) {
@@ -406,7 +414,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = gridColor;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -722,3 +730,24 @@ mode = MODES.classic;
 renderAbilities();
 showMenu();
 draw();
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('theme', theme); } catch (e) { /* sin persistencia */ }
+  themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  const styles = getComputedStyle(document.documentElement);
+  gridColor = styles.getPropertyValue('--grid').trim();
+  blockShine = styles.getPropertyValue('--block-shine').trim();
+  if (current) { draw(); drawPreviews(); } // repinta aunque esté en pausa
+}
+
+themeBtn.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  applyTheme(dark ? 'light' : 'dark');
+  themeBtn.blur();
+});
+
+let savedTheme = 'dark';
+try { savedTheme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
+applyTheme(savedTheme);
+
