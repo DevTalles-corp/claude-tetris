@@ -76,11 +76,18 @@ function rotateCW(shape) {
 
 function tryRotate() {
   const rotated = rotateCW(current.shape);
-  const kicks = [0, -1, 1, -2, 2];
-  for (const kick of kicks) {
-    if (!collide(rotated, current.x + kick, current.y)) {
+  // Pares [dx, dy]: primero kicks horizontales, luego los mismos desplazados hacia arriba
+  // (dy negativo) para casos con bloques apilados junto a la pared.
+  const kicks = [
+    [0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0],
+    [0, -1], [-1, -1], [1, -1], [-2, -1], [2, -1],
+    [0, -2], [-1, -2], [1, -2], [-2, -2], [2, -2],
+  ];
+  for (const [dx, dy] of kicks) {
+    if (!collide(rotated, current.x + dx, current.y + dy)) {
       current.shape = rotated;
-      current.x += kick;
+      current.x += dx;
+      current.y += dy;
       return;
     }
   }
