@@ -7,6 +7,24 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Cambiar a modo claro">
+    <span id="theme-icon" aria-hidden="true">☀️</span>
+    <span id="theme-text">Modo claro</span>
+  </button>
+
+  <!-- ---- Skins ---- -->
+  <label class="skin-picker" for="skin-select">
+    <span class="skin-label">Skin</span>
+    <select id="skin-select" aria-label="Seleccionar skin">
+      <option value="retro">Retro</option>
+      <option value="neon">Neon</option>
+      <option value="pastel">Pastel</option>
+      <option value="pixel">Pixel art</option>
+    </select>
+  </label>
+
+  <h1 class="title">TETRIS</h1>
+
   <div class="wrapper">
     <div class="game-container">
       <canvas id="board" width="300" height="600"></canvas>
@@ -52,6 +70,12 @@
     </div>
   </div>
 
+  <script>
+    // Aplica el tema guardado antes de pintar para evitar parpadeos (oscuro por defecto)
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch (e) {}
+  </script>
   <script src="game.js"></script>
 </body>
 </html>
