@@ -205,6 +205,46 @@ kbd {
   background: var(--accent-hover);
 }
 
+/* ---- Skins ---- */
+.skin-picker {
+  position: fixed;
+  top: 16px;
+  right: 170px; /* a la izquierda del toggle de tema */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.skin-picker select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skin-picker select:hover {
+  border-color: var(--accent);
+}
+
+.skin-picker select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+body.skin-neon #board,
+body.skin-neon #next-canvas {
+  background: #000;
+  border-color: #00f0ff;
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
+}
+
 /* ---- Toggle de tema ---- */
 .theme-toggle {
   position: fixed;
