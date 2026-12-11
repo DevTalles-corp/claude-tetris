@@ -86,6 +86,8 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
+El botón **Modo claro / Modo oscuro** del panel lateral cambia el tema. Por defecto el juego usa el modo oscuro y la elección se guarda en `localStorage`.
+
 ---
 
 ## Cómo funciona
