@@ -57,6 +57,38 @@
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
+
+    <!-- ---- Menú de pausa ---- -->
+    <div id="pause-menu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="overlay-box pause-box">
+        <p id="pause-title" class="pause-title">PAUSA</p>
+        <div id="pause-main" class="pause-view">
+          <button id="pause-resume" class="menu-btn" type="button">Reanudar</button>
+          <button id="pause-restart" class="menu-btn" type="button">Reiniciar</button>
+          <button id="pause-controls-btn" class="menu-btn" type="button">Ver controles</button>
+          <label class="pause-level" for="start-level">
+            <span>Nivel inicial</span>
+            <select id="start-level">
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+              <option value="10">10</option>
+            </select>
+          </label>
+          <p class="pause-hint">Se aplica al reiniciar</p>
+        </div>
+        <div id="pause-controls" class="pause-view hidden">
+          <ul class="pause-keys">
+            <li><span><kbd>←</kbd><kbd>→</kbd></span> mover</li>
+            <li><span><kbd>↑</kbd><kbd>X</kbd></span> rotar</li>
+            <li><span><kbd>↓</kbd></span> bajar</li>
+            <li><span><kbd>Space</kbd></span> caída</li>
+            <li><span><kbd>P</kbd><kbd>Esc</kbd></span> pausa</li>
+          </ul>
+          <button id="pause-back" class="menu-btn" type="button">Volver</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
