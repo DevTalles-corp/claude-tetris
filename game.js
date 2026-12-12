@@ -15,6 +15,18 @@ const COLORS = [
   '#ffb74d', // L - orange
 ];
 
+// Darker variants for better contrast on the light theme.
+const COLORS_LIGHT = [
+  null,
+  '#00acc1', // I
+  '#fbc02d', // O
+  '#8e24aa', // T
+  '#43a047', // S
+  '#e53935', // Z
+  '#1e88e5', // J
+  '#fb8c00', // L
+];
+
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -39,6 +51,52 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
+const themeBtn = document.getElementById('theme-toggle');
+
+// Theme: saved choice wins; otherwise follow prefers-color-scheme (dark if unsupported).
+const lightQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+let theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+let gridColor, highlightColor;
+
+function readThemeColors() {
+  const s = getComputedStyle(document.documentElement);
+  gridColor = s.getPropertyValue('--grid-line').trim();
+  highlightColor = s.getPropertyValue('--block-highlight').trim();
+}
+
+function getSavedTheme() {
+  try {
+    const t = localStorage.getItem('theme');
+    return t === 'light' || t === 'dark' ? t : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function applyTheme(t) {
+  theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  const isLight = t === 'light';
+  themeBtn.textContent = isLight ? '☀️' : '🌙';
+  themeBtn.setAttribute('aria-pressed', String(isLight));
+  themeBtn.setAttribute('aria-label', isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
+  readThemeColors();
+  if (next) drawNext();
+  if (current && (paused || gameOver)) draw();
+}
+
+themeBtn.addEventListener('click', () => {
+  const t = theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('theme', t); } catch (e) {}
+  applyTheme(t);
+  themeBtn.blur(); // keep Space (hard drop) from re-triggering the button
+});
+
+if (lightQuery) {
+  lightQuery.addEventListener('change', e => {
+    if (!getSavedTheme()) applyTheme(e.matches ? 'light' : 'dark');
+  });
+}
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
@@ -158,18 +216,18 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const color = (theme === 'light' ? COLORS_LIGHT : COLORS)[colorIndex];
   context.globalAlpha = alpha ?? 1;
   context.fillStyle = color;
   context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
   // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillStyle = highlightColor;
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
   context.globalAlpha = 1;
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = gridColor;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -301,4 +359,5 @@ document.addEventListener('keydown', e => {
 
 restartBtn.addEventListener('click', init);
 
+applyTheme(theme);
 init();
