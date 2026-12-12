@@ -29,9 +29,7 @@ Three files, no modules: `index.html` (DOM and canvases), `style.css` (dark them
 
 **Rendering constants** are duplicated: `COLS`, `ROWS`, and `BLOCK` in `game.js`, and the hardcoded `width="300" height="600"` on the board canvas in `index.html`. Changing the grid size means changing both. The next-piece preview is a separate 120×120 canvas, drawn only in `drawNext()` (called from `spawn()`), not on every frame.
 
-## Known issue
-
-After game over, the loop keeps running. `endGame()` cancels `animId`, but when it fires inside `loop()`, `loop` still reaches its own `requestAnimationFrame(loop)` call. Gravity then keeps locking pieces into the board in the background, and `spawn()` calls `endGame()` again each time. Input is blocked, so the player doesn't notice, but the README's implication that the game stops is not true. Fix this before relying on game-over state (for example, return early from `loop` when `gameOver` is set).
+**Game over.** `loop()` returns early when `gameOver` is set, both at entry and after `draw()`. That second check matters because `endGame()` can run inside the frame (via `lockPiece()` → `spawn()`), and without it the loop would reschedule itself and keep locking pieces in the background. Keep both checks if you change `loop()`. `endGame()` calls `draw()` once so the final board is shown, and `draw()` returns before painting the ghost and current piece when `gameOver` is set, because `current` is the piece that failed to spawn and overlaps the stack.
 
 ## Language
 

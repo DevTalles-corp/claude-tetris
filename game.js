@@ -252,6 +252,9 @@ function draw() {
     for (let c = 0; c < COLS; c++)
       drawBlock(ctx, c, r, board[r][c], BLOCK);
 
+  // On game over, current is the piece that could not spawn and overlaps the stack: skip it.
+  if (gameOver) return;
+
   // ghost
   const gy = ghostY();
   for (let r = 0; r < current.shape.length; r++)
@@ -279,6 +282,7 @@ function drawNext() {
 function endGame() {
   gameOver = true;
   cancelAnimationFrame(animId);
+  draw(); // final frame: locked board only, the loop no longer draws it
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
@@ -299,6 +303,7 @@ function togglePause() {
 }
 
 function loop(ts) {
+  if (gameOver) return;
   const dt = ts - lastTime;
   lastTime = ts;
   dropAccum += dt;
@@ -311,6 +316,8 @@ function loop(ts) {
     }
   }
   draw();
+  // endGame() may have run during this frame (spawn after lockPiece): don't reschedule.
+  if (gameOver) return;
   animId = requestAnimationFrame(loop);
 }
 
