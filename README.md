@@ -84,7 +84,22 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
+| `C` / `Shift` | Hold: reservar / intercambiar pieza (una vez por pieza) |
+| `E`       | Abrir el menú de habilidades (con la energía al 100 %; elige con `1`–`5`) |
 | `P`       | Pausar / reanudar                 |
+| `M`       | Silenciar / activar sonido        |
+
+---
+
+## Extras
+
+- **Hold**: guarda la pieza actual; el slot se atenúa cuando está bloqueado.
+- **Puntuación avanzada**: combo (×2…×5), **T-spin**, **B2B** (Tetris / T-spin seguidos ×1,5) y **Perfect Clear** (+3000 × nivel).
+- **Piezas nuevas**: pentominós `+`, `U`, `Y` (desde el nivel 3), anillo 3×3 (desde el nivel 5) y una pieza 1×1 de recompensa tras un Tetris.
+- **Power-ups** (cada 8 líneas, pieza 1×1 con icono): 💣 Bomba (3×3), ⚡ Rayo (fila y columna), 🎨 Tinte (los bloques del color sobre el que cae pasan a comodín; se destruyen si hay una línea adyacente), ⬇ Gravedad (compacta huecos), ❄ Congelar (5 s sin caída).
+- **Habilidades** (barra de energía que se llena al limpiar líneas): ver 5 siguientes, intercambiar pieza, ralentizar, deshacer la última colocación y hold extra.
+- **Modos**: Clásico, Sprint 40 (40 líneas en 2 min), Basura, Bloques fijos, Invisible y Rotación inversa. Se guarda la mejor marca por modo en `localStorage`.
+- **Depuración**: abre `index.html?debug` y usa `F1`–`F5` (power-ups), `F6` (pentominó), `F7` (energía llena) y `F8` (escenario de Perfect Clear).
 
 ---
 
@@ -158,7 +173,12 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── game.js         # Núcleo: estado, bucle, bloqueo, puntuación, dibujo e input
+├── pieces.js       # Piezas, colores y cola (bolsa de 7)
+├── modes.js        # Modos de juego y récords
+├── abilities.js    # Habilidades cargables
+├── fx.js           # Efectos visuales (textos, destellos, sacudida)
+├── audio.js        # Sonidos sintetizados con WebAudio
 └── README.md
 ```
 
