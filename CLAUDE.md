@@ -15,7 +15,7 @@ Three files, no modules: `index.html` (DOM and canvases), `style.css` (dark them
 
 **State** is a set of top-level `let` globals in `game.js` (`board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `dropAccum`, `dropInterval`, `animId`). `init()` resets all of them and is also the restart button's handler. Any new state must be added to `init()` too.
 
-**Board and pieces share one integer encoding.** Board cells hold `0` (empty) or `1–7`, which index both `COLORS` and `PIECES` (1=I, 2=O, 3=T, 4=S, 5=Z, 6=J, 7=L). `merge()` copies a piece's cell values straight into `board`, so the color comes from the piece's shape matrix. A piece is `{type, shape, x, y}`, where `(x, y)` is the shape's top-left in board coordinates.
+**Board and pieces share one integer encoding.** Board cells hold `0` (empty) or `1–8`, which index both `COLORS` and `PIECES` (1=I, 2=O, 3=T, 4=S, 5=Z, 6=J, 7=L, 8=Ring 3x3). `randomPiece()` draws from `PIECES.length - 1`, so new pieces are picked up automatically. `merge()` copies a piece's cell values straight into `board`, so the color comes from the piece's shape matrix. A piece is `{type, shape, x, y}`, where `(x, y)` is the shape's top-left in board coordinates.
 
 **Two entry points drive the game:**
 - The `requestAnimationFrame` loop (`loop`) handles gravity and calls `draw()` every frame. `draw()` clears and redraws everything: grid, board, ghost, current piece.
