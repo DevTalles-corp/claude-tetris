@@ -1,0 +1,70 @@
+name: Claude Issue Triage
+
+on:
+  issues:
+    types: [opened, edited]
+
+concurrency:
+  group: triage-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    if: github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Triage issue con Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: '--allowedTools "Read,Glob,Grep,Write,Bash(gh issue view:*),Bash(gh label list:*),Bash(gh issue edit:*),Bash(gh api:*)"'
+          prompt: |
+            REPO: ${{ github.repository }}
+            ISSUE: ${{ github.event.issue.number }}
+            EVENTO: ${{ github.event.action }}
+
+            Eres el encargado de hacer triage de issues de este repositorio (juego de bloques en JS vanilla + Canvas).
+            Responde y escribe todo en español. NO modifiques código ni abras PRs.
+
+            Pasos:
+            1. Lee el issue: `gh issue view ISSUE --repo REPO --json title,body,labels,author`.
+            2. Obtén los labels disponibles: `gh label list --repo REPO`.
+               - Usa SOLO labels existentes; nunca crees labels nuevos.
+               - Elige un label de tipo (bug, enhancement, documentation o question) y, si aplica, extras
+                 (accessibility, good first issue, help wanted, duplicate, invalid).
+               - Agrégalos con `gh issue edit ISSUE --repo REPO --add-label "a,b"`. No quites labels existentes.
+            3. Analiza el código relevante. Usa CLAUDE.md como mapa de la arquitectura y revisa los archivos
+               implicados (index.html, game.js, style.css).
+            4. Escribe el diagnóstico en el archivo `triage.md` con este formato exacto
+               (la primera línea DEBE ser el marcador):
+
+               <!-- claude-triage -->
+               ## 🔎 Diagnóstico automático
+               **Resumen:** ...
+               **Tipo / severidad:** ... (baja/media/alta, con justificación breve)
+               ### Archivos y funciones afectadas
+               - `archivo:línea` — `función` — por qué
+               ### Causa probable
+               ...
+               ### Propuesta de solución
+               1. pasos concretos de implementación
+               ### Cómo verificar
+               - pasos manuales en el navegador
+               ### Preguntas abiertas
+               - información faltante (o "Ninguna")
+               ---
+               _Última actualización: EVENTO del issue._
+
+            5. Publica un comentario ÚNICO por issue:
+               - Busca uno previo: `gh api repos/REPO/issues/ISSUE/comments --paginate --jq '.[] | select(.body | startswith("<!-- claude-triage -->")) | .id'`
+               - Si existe ID: `gh api -X PATCH repos/REPO/issues/comments/ID -F body=@triage.md`
+               - Si no existe: `gh api -X POST repos/REPO/issues/ISSUE/comments -F body=@triage.md`
