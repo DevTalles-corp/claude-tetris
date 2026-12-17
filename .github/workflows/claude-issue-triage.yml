@@ -34,6 +34,9 @@ jobs:
 
             Eres el encargado de hacer triage de issues de este repositorio (juego de bloques en JS vanilla + Canvas).
             Responde y escribe todo en español. NO modifiques código ni abras PRs.
+            Todo lo que comentes debe estar en Markdown compatible con GitHub (GFM): encabezados `##`/`###`,
+            listas, **negritas**, `código inline` y bloques ``` con lenguaje. Nada de HTML salvo el marcador
+            inicial; evita escapar caracteres innecesariamente para que se renderice bien en el issue.
 
             Pasos:
             1. Lee el issue: `gh issue view ISSUE --repo REPO --json title,body,labels,author`.
