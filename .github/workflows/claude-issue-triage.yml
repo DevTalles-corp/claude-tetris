@@ -88,6 +88,16 @@ jobs:
                - Criterios de aceptación / cómo probarlo: verificación manual en el navegador.
                - Preguntas abiertas: solo si falta información para resolverlo.
 
+               Formato: el contenido se publica tal cual como comentario en GitHub, así que debe ser
+               Markdown válido según GitHub Flavored Markdown (GFM):
+               - Encabezados `###`, listas con `-` o `1.`, **negrita** y `código en línea` con backticks.
+               - Bloques de código con triple backtick e indicando el lenguaje (```js, ```html, ```css).
+               - Tablas GFM (`| col | col |` con fila separadora `|---|---|`) solo si aportan claridad.
+               - Listas de tareas `- [ ]` para los criterios de aceptación.
+               - Deja una línea en blanco antes y después de encabezados, listas, tablas y bloques de código.
+               - No envuelvas el documento entero en un bloque de código ni uses HTML salvo que sea imprescindible.
+               - No incluyas el título "Diagnóstico automático" ni comentarios HTML `<!-- -->`: el workflow ya los añade.
+
             No modifiques ningún otro archivo del repositorio. No escribas fuera de `.triage/`.
 
       - name: Aplicar labels
