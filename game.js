@@ -128,6 +128,7 @@ function hardDrop() {
 function softDrop() {
   if (!collide(current.shape, current.x, current.y + 1)) {
     current.y++;
+    dropAccum = 0;
     score += 1;
     updateHUD();
   } else {
@@ -144,6 +145,7 @@ function lockPiece() {
 function spawn() {
   current = next;
   next = randomPiece();
+  dropAccum = 0;
   if (collide(current.shape, current.x, current.y)) {
     endGame();
   }
@@ -211,8 +213,11 @@ function drawNext() {
   const NB = 30;
   nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
   const shape = next.shape;
-  const offX = Math.floor((4 - shape[0].length) / 2);
-  const offY = Math.floor((4 - shape.length) / 2);
+  // centrar según las celdas ocupadas, no según la matriz
+  const usedRows = shape.flatMap((row, r) => row.some(v => v) ? [r] : []);
+  const usedCols = shape[0].flatMap((_, c) => shape.some(row => row[c]) ? [c] : []);
+  const offX = (3 - usedCols[0] - usedCols[usedCols.length - 1]) / 2;
+  const offY = (3 - usedRows[0] - usedRows[usedRows.length - 1]) / 2;
   for (let r = 0; r < shape.length; r++)
     for (let c = 0; c < shape[r].length; c++)
       drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
@@ -221,6 +226,7 @@ function drawNext() {
 function endGame() {
   gameOver = true;
   cancelAnimationFrame(animId);
+  draw();
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
@@ -230,6 +236,7 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    overlay.classList.add('hidden');
     lastTime = performance.now();
     loop(lastTime);
   } else {
@@ -252,6 +259,7 @@ function loop(ts) {
       lockPiece();
     }
   }
+  if (gameOver) return;
   draw();
   animId = requestAnimationFrame(loop);
 }
@@ -275,8 +283,9 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP') { if (!e.repeat) togglePause(); return; }
   if (paused || gameOver) return;
+  if (e.code.startsWith('Arrow')) e.preventDefault();
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) current.x--;
@@ -293,7 +302,7 @@ document.addEventListener('keydown', e => {
       break;
     case 'Space':
       e.preventDefault();
-      hardDrop();
+      if (!e.repeat) hardDrop();
       break;
   }
   updateHUD();

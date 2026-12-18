@@ -29,4 +29,4 @@ Verificación = jugar en navegador.
 
 - Cambiar `COLS`, `ROWS` o `BLOCK` exige ajustar `width/height` de `#board` en `index.html` (`COLS*BLOCK` × `ROWS*BLOCK`).
 - Vista previa asume grilla 4×4 de 30px (`NB` en `drawNext`).
-- Pausa/game over cancelan rAF vía `animId`; `loop` no revisa `paused`/`gameOver`. Ojo: `endGame()` llamado desde dentro de `loop` no detiene el ciclo (se re-agenda después), y al reanudar la pausa el overlay no se vuelve a ocultar.
+- Pausa/game over cancelan rAF vía `animId`. `endGame()` puede ejecutarse dentro de `loop` (vía `lockPiece`), donde cancelar no basta: por eso `loop` corta si `gameOver` antes de re-agendar.
