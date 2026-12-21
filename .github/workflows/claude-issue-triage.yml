@@ -62,5 +62,11 @@ jobs:
                **Criterios de aceptación** – cómo verificar que quedó resuelto
                **Dudas / información faltante** – preguntas al autor si el issue es ambiguo
 
+               FORMATO: el comentario debe estar escrito en Markdown compatible con GitHub (GitHub Flavored Markdown),
+               para que se renderice correctamente en el issue: encabezados con `##`, negritas con `**`, listas con `-`,
+               código en línea con `backticks` y bloques de código con ``` y lenguaje, tablas GFM si aportan claridad,
+               y referencias a archivos/issues en formato que GitHub entienda (p. ej. `game.js`, #12).
+               Deja una línea en blanco entre secciones y no uses HTML ni texto plano sin formato.
+
                Si el issue es ambiguo, etiqueta igualmente con tu mejor criterio y pide la información faltante en "Dudas".
             5. No modifiques archivos ni hagas commits; tu trabajo es solo etiquetar y diagnosticar.
