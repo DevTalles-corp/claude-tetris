@@ -45,11 +45,22 @@ body {
   color: var(--text);
   font-family: system-ui, -apple-system, sans-serif;
   display: flex;
+  flex-direction: column;
+  gap: 20px;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
   user-select: none;
   transition: background 0.25s, color 0.25s;
+}
+
+.title {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 12px;
+  padding-left: 12px;
+  color: #7aa2f7;
+  text-shadow: 0 0 20px rgba(122, 162, 247, 0.5);
 }
 
 .wrapper {
