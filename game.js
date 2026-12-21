@@ -168,8 +168,12 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
   context.globalAlpha = 1;
 }
 
+function gridColor() {
+  return getComputedStyle(document.body).getPropertyValue('--grid').trim() || '#22222e';
+}
+
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = gridColor();
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -300,5 +304,16 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+// ---- Tema claro / oscuro (oscuro por defecto) ----
+const themeSwitch = document.getElementById('theme-switch');
+const themeLabel = document.querySelector('.theme-label');
+function applyTheme(light) {
+  document.body.classList.toggle('light', light);
+  document.body.classList.toggle('dark', !light);
+  themeLabel.textContent = light ? 'Modo claro' : 'Modo oscuro';
+}
+applyTheme(false);
+themeSwitch.addEventListener('change', () => applyTheme(themeSwitch.checked));
 
 init();
