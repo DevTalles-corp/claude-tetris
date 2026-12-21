@@ -1,0 +1,65 @@
+name: Claude Issue Triage
+
+# Analiza cada issue nuevo (o cuando se edita el cuerpo del issue principal):
+# asigna labels apropiados y publica un diagnóstico general del problema.
+on:
+  issues:
+    types: [opened, edited]
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Triage con Claude
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --allowedTools "Bash(gh label list),Bash(gh label list:*),Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*)"
+          prompt: |
+            Eres el responsable de triage de este repositorio (un Tetris en
+            JavaScript vanilla). Se ha abierto o editado el siguiente issue:
+
+            Repositorio: ${{ github.repository }}
+            Issue: #${{ github.event.issue.number }}
+            Título: ${{ github.event.issue.title }}
+            Cuerpo:
+            ${{ github.event.issue.body }}
+
+            Tu tarea (NO escribas código ni crees ramas ni PRs):
+
+            1. Consulta las labels disponibles con `gh label list` y elige SOLO
+               entre las que ya existen en el repo. No inventes labels nuevas.
+            2. Asigna al issue las labels apropiadas con:
+               `gh issue edit ${{ github.event.issue.number }} --add-label "<label>"`
+               (puedes pasar varias con varios `--add-label`). Elige las que de
+               verdad apliquen (tipo: bug/enhancement/documentation/question, y
+               cualquier otra relevante como accessibility, good first issue, etc.).
+            3. Publica UN comentario en el issue con un diagnóstico general del
+               problema, usando `gh issue comment ${{ github.event.issue.number }} --body "<texto>"`.
+               El diagnóstico debe incluir, en español y en formato Markdown:
+               - **Resumen**: qué pide o reporta el issue, en 1-2 frases.
+               - **Tipo**: bug, mejora, duda, documentación, etc.
+               - **Áreas del código probablemente afectadas**: menciona archivos
+                 concretos (`game.js`, `index.html`, `style.css`) y, si puedes,
+                 funciones o secciones relevantes tras revisar el repo.
+               - **Causa probable / enfoque sugerido**: una hipótesis de dónde
+                 está el problema o cómo abordarlo.
+               - **Preguntas abiertas**: datos que falten para resolverlo, si los hay.
+
+            Este diagnóstico servirá después para que una persona escriba la
+            solución, así que sé concreto y útil, pero no implementes el cambio.
+
+            Si el issue está vacío o no es accionable, deja un comentario pidiendo
+            la información que falta y aplica la label `question` si existe.
