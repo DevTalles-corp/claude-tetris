@@ -8,7 +8,7 @@ on:
   pull_request_review:
     types: [submitted]
   issues:
-    types: [opened, assigned]
+    types: [assigned]
 
 jobs:
   # Modo interactivo: responde cuando alguien menciona @claude
@@ -16,8 +16,7 @@ jobs:
     if: |
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
-      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
-      (github.event_name == 'issues' && github.event.action == 'assigned' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -35,9 +34,9 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
-  # Automatización: ante CADA issue nuevo, crea una rama con el ajuste y abre un PR
-  claude-new-issue:
-    if: github.event_name == 'issues' && github.event.action == 'opened'
+  # Automatización: al ASIGNAR un issue, crea una rama con el ajuste y abre un PR
+  claude-implement:
+    if: github.event_name == 'issues' && github.event.action == 'assigned'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -55,7 +54,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
-            Se ha creado un nuevo issue en este repositorio.
+            Se ha asignado un issue en este repositorio para que lo resuelvas.
 
             Título: ${{ github.event.issue.title }}
             Número: #${{ github.event.issue.number }}
