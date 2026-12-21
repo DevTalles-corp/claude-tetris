@@ -48,7 +48,11 @@ jobs:
                cualquier otra relevante como accessibility, good first issue, etc.).
             3. Publica UN comentario en el issue con un diagnóstico general del
                problema, usando `gh issue comment ${{ github.event.issue.number }} --body "<texto>"`.
-               El diagnóstico debe incluir, en español y en formato Markdown:
+               El comentario debe estar escrito en Markdown compatible con GitHub
+               (GitHub Flavored Markdown): usa encabezados (`##`), **negritas**,
+               listas con `-`, bloques de código con ``` y enlaces `[texto](url)`
+               para que GitHub lo renderice correctamente. El diagnóstico debe
+               incluir, en español y en ese formato Markdown:
                - **Resumen**: qué pide o reporta el issue, en 1-2 frases.
                - **Tipo**: bug, mejora, duda, documentación, etc.
                - **Áreas del código probablemente afectadas**: menciona archivos
