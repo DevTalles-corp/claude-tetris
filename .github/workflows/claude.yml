@@ -11,13 +11,13 @@ on:
     types: [opened, assigned]
 
 jobs:
+  # Modo interactivo: responde cuando alguien menciona @claude
   claude:
-    # Solo se ejecuta cuando alguien menciona @claude
     if: |
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
-      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+      (github.event_name == 'issues' && github.event.action == 'assigned' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -34,3 +34,45 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  # Automatización: ante CADA issue nuevo, crea una rama con el ajuste y abre un PR
+  claude-new-issue:
+    if: github.event_name == 'issues' && github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Se ha creado un nuevo issue en este repositorio.
+
+            Título: ${{ github.event.issue.title }}
+            Número: #${{ github.event.issue.number }}
+            Descripción:
+            ${{ github.event.issue.body }}
+
+            Tu tarea:
+            1. Entiende el cambio o arreglo que pide el issue.
+            2. Crea una rama nueva a partir de `main`, con un nombre descriptivo
+               del tipo `claude/issue-${{ github.event.issue.number }}-<resumen-corto>`.
+            3. Implementa el cambio en esa rama y haz commit.
+            4. Abre un Pull Request hacia `main` que cierre el issue
+               (usa "Closes #${{ github.event.issue.number }}" en la descripción).
+            5. Comenta en el issue con el enlace al PR.
+
+            Si el issue no describe un cambio accionable de código (por ejemplo, es
+            solo una pregunta o una prueba), no crees rama ni PR: simplemente
+            responde en el issue explicando por qué.
+
+            Mantén los textos de cara al usuario en español, igual que el resto del proyecto.
