@@ -42,6 +42,19 @@ body {
   padding-top: 4px;
 }
 
+.title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.title span {
+  color: var(--c);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--c) 50%, transparent);
+}
+
 .panel-section {
   display: flex;
   flex-direction: column;
