@@ -19,7 +19,21 @@ body {
   position: relative;
 }
 
+.title {
+  text-align: center;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 12px;
+  text-indent: 12px;
+  margin-bottom: 16px;
+  background: linear-gradient(90deg, #7aa2f7, #bb9af7, #e57373);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .game-container {
+  position: relative;
   display: flex;
   gap: 20px;
   align-items: flex-start;
