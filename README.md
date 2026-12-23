@@ -2,6 +2,8 @@
 
 Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canvas y CSS. Sin dependencias externas, sin frameworks, sin proceso de build: solo abrir y jugar.
 
+**Jugar en línea:** <https://fmossi.github.io/claude-tetris/>
+
 ![Tech](https://img.shields.io/badge/HTML5-Canvas-orange)
 ![Tech](https://img.shields.io/badge/CSS3-blueviolet)
 ![Tech](https://img.shields.io/badge/JavaScript-Vanilla-yellow)
@@ -13,6 +15,8 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
 - [Tetris](#tetris)
   - [Tabla de contenidos](#tabla-de-contenidos)
   - [Qué hace el proyecto](#qué-hace-el-proyecto)
+    - [Torneo](#torneo)
+    - [Aspecto y efectos visuales](#aspecto-y-efectos-visuales)
   - [Cómo ejecutar el juego](#cómo-ejecutar-el-juego)
     - [Opción 1: abrir el archivo directamente](#opción-1-abrir-el-archivo-directamente)
     - [Opción 2: servidor local (recomendado)](#opción-2-servidor-local-recomendado)
@@ -24,6 +28,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [Flujo del juego](#flujo-del-juego)
   - [Tecnologías](#tecnologías)
   - [Estructura del proyecto](#estructura-del-proyecto)
+  - [Publicación y automatización](#publicación-y-automatización)
   - [Personalización](#personalización)
   - [Licencia](#licencia)
 
@@ -62,7 +67,7 @@ Juegan **Alfredo, Jorge y Daniel**, siempre en ese orden, durante **3 rondas** (
 - **Caída suave**: la pieza se desliza entre filas y, al limpiar líneas, las filas superiores bajan animadas.
 - **Efectos de juego**: estela y sacudida en el _hard drop_, destello al fijar la pieza, barrido y partículas al limpiar líneas, textos flotantes (`LÍNEA`, `DOBLE`, `TRIPLE`, `¡TETRIS!`) y onda al subir de nivel.
 - **Aviso de peligro**: cuando la pila llega a la parte alta, el marco y el borde superior parpadean en rojo.
-- **Panel claro**: puntuación, récord, líneas, nivel (con barra de progreso hacia el siguiente) y siguiente pieza en tarjetas de cristal.
+- **Panel lateral**: puntuación, récord, líneas, nivel (con barra de progreso hacia el siguiente) y siguiente pieza en tarjetas de cristal.
 - **Adaptable**: el tablero se escala al alto de la ventana (sin scroll en portátiles) y se dibuja nítido en pantallas HiDPI. Respeta `prefers-reduced-motion` (sin sacudidas, partículas ni animaciones de fondo).
 
 ---
@@ -189,12 +194,29 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ## Estructura del proyecto
 
 ```
-03-tetris/
+claude-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos, temas oscuro/claro y diseño adaptable
-├── game.js         # Lógica del Tetris, render y efectos (~950 líneas)
-└── README.md
+├── game.js         # Lógica del Tetris, torneo, render y efectos
+├── README.md
+├── CLAUDE.md       # Guía de la arquitectura para Claude Code
+└── .github/
+    └── workflows/  # Automatizaciones con Claude
 ```
+
+---
+
+## Publicación y automatización
+
+El juego se publica con **GitHub Pages** en <https://fmossi.github.io/claude-tetris/> a partir de la rama `main`.
+
+En `.github/workflows/` hay tres flujos de GitHub Actions, que usan el secreto `CLAUDE_CODE_OAUTH_TOKEN`:
+
+| Archivo                   | Cuándo se ejecuta                                          | Qué hace                                        |
+| ------------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
+| `claude.yml`              | Al mencionar `@claude` en un issue, comentario o revisión  | Atiende la petición                             |
+| `claude-code-review.yml`  | Al abrir o actualizar un pull request                      | Revisa el código                                |
+| `claude-issue-triage.yml` | Al abrir o editar un issue, o a mano                       | Pone etiquetas y publica un diagnóstico inicial |
 
 ---
 
@@ -213,6 +235,10 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `ROUNDS`       | Rondas del torneo                        | `3`                   |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+
+`dropInterval` no es una constante: su valor inicial se asigna en `resetGame()` y la fórmula por nivel está en `clearLines()`.
+
+Si cambias el número de jugadores, ajusta también `repeat(3, …)` en `#standings-list` (`style.css`), y empieza un torneo nuevo para no mezclar puntajes.
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`) y la proporción `1:2` de `--board-w` en `style.css`.
 

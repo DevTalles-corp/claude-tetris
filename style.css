@@ -2,8 +2,9 @@
    Variables de tema
    --grid, --cell-alt, --board-top, --board-bottom, --glow,
    --danger, --accent y --flash las lee game.js (applyTheme)
-   para pintar el canvas. Deben ser colores hex (#rrggbb) o
-   rgba() válidos, salvo --glow que es un número.
+   para pintar el canvas. --accent y --danger deben ser hex
+   (#rrggbb), --glow un número, --flash una terna "r, g, b" y
+   el resto cualquier color válido en canvas.
    ============================================================ */
 :root {
   color-scheme: dark;
