@@ -21,7 +21,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          claude_args: "--allowedTools Bash(gh issue *)"
+          claude_args: '--allowedTools "Bash(gh issue *)"'
           prompt: |
             You are a GitHub issue formatter for a Tetris game project (vanilla JS/HTML/CSS, no dependencies).
 
@@ -40,7 +40,7 @@ jobs:
                - `good first issue` — simple, beginner-friendly task
                - `duplicate` — if it seems like a known/repeated problem
 
-            2. **Post a comment** on the issue that includes:
+            2. **Post a comment** on the issue. The comment must be written in GitHub Flavored Markdown so GitHub renders it correctly (headings, lists, bold, code blocks with ```), using real line breaks, not literal `\n`. It must include:
                - A brief, friendly summary of what the issue is about (1-2 sentences)
                - A "Formatted Report" section with:
                  - **Type**: Bug / Feature Request / Question / Other
