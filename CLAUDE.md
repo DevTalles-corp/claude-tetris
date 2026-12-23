@@ -17,7 +17,7 @@ Three files: `index.html` (canvas `#board` 300×600, side panel, `#overlay` for 
 `game.js` is a single-file procedural game built on module-level mutable globals (`board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `dropInterval`, ...), all (re)initialized in `init()`, which is also the restart handler.
 
 Key points that span several functions:
-- Board cells and piece shapes both store color indices 1–7 (0 = empty), which index into `COLORS` and `PIECES`. Adding a piece means extending both arrays and the `randomPiece` range (`Math.random() * 7`).
+- Board cells and piece shapes both store color indices 1–8 (0 = empty), which index into `COLORS` and `PIECES`. Adding a piece means extending both arrays; `randomPiece` derives its range from `PIECES.length - 1`.
 - Gravity runs in `loop()` (requestAnimationFrame + `dropAccum` vs `dropInterval`). Player input is handled separately in the `keydown` listener, so soft/hard drop and gravity each call `lockPiece()` (merge → `clearLines` → `spawn`) independently.
 - `spawn()` promotes `next` to `current` and calls `endGame()` if it collides immediately. `endGame()` cancels the animation frame; `togglePause()` cancels/restarts the loop and reuses the same overlay as game over.
 - Scoring and speed are computed in `clearLines()` (`LINE_SCORES[n] * level`; level = lines/10 + 1; `dropInterval = max(100, 1000 - (level-1)*90)`). Soft drop adds 1/row and hard drop 2/row in their own functions.
