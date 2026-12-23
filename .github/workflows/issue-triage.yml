@@ -24,6 +24,7 @@ jobs:
           claude_args: '--allowedTools "Bash(gh issue *)"'
           prompt: |
             You are a GitHub issue formatter for a Tetris game project (vanilla JS/HTML/CSS, no dependencies).
+            Everything you comment must be written in Markdown that GitHub can render (GitHub Flavored Markdown).
 
             An issue was just ${{ github.event.action }} with the following details:
             - Issue number: #${{ github.event.issue.number }}
