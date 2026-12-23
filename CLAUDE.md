@@ -20,19 +20,24 @@ Behavior changes can only be verified by playing the game in a browser.
 
 ## Architecture
 
-`game.js` is a single classic script (not a module) that grabs DOM elements by id at load time and calls `init()` at the end. All game state lives in module-level `let` variables that `init()` resets, so restart is just another `init()` call. New state must be reset there too.
+`game.js` is a single classic script (not a module) that grabs DOM elements by id at load time and calls `init()` at the end. All game state lives in module-level `let` variables that `init()` resets, so restart is just another `init()` call. Per-game state is reset in `resetGame()` (shared by `init()` and `prepareTurn()`); new state must be reset there too.
 
 - **One color index encodes everything.** Piece type 1–7 is the index into `PIECES` and `COLORS`, and it is also the value stored in the shape matrices and in `board` cells (`0` = empty). Index `0` of both arrays is `null`. A new piece needs matching entries in both, and `randomPiece()` hardcodes the count of 7.
 - **All movement goes through `collide(shape, x, y)`**: keyboard moves, rotation kicks, gravity, `ghostY()` and the game-over check in `spawn()`. Cells above the board (`y < 0`) are allowed.
 - **Locking is one chain:** `lockPiece()` → `merge()` → `clearLines()` → `spawn()` → possibly `endGame()`. It is reached from gravity in `loop()`, from `softDrop()` and from `hardDrop()`.
-- **Two independent render targets:** `draw()` repaints the board every frame; `drawNext()` repaints the preview only on spawn.
+- **Two independent render targets:** `draw()` repaints the board every frame; `drawNext()` repaints the preview on spawn, theme change and resize.
 - **HUD is not redrawn by the loop.** Code that changes `score`, `lines` or `level` must call `updateHUD()`.
-- **Loop control** is done by cancelling and re-requesting `animId`, in `init()`, `togglePause()` and `endGame()`. `endGame()` can run *inside* `loop()`, which then goes on to request another frame, so check `gameOver`/`paused` when touching this.
-- **The overlay is shared** by pause and game over; its visibility is the `hidden` class.
+- **Loop control** is done by cancelling and re-requesting `animId`, in `init()`, `togglePause()` and `endGame()`. `endGame()` can run *inside* `loop()`, so `loop()` only requests another frame `if (!gameOver)`; keep that check when touching it. When the loop stops (pause, game over) the visual effects freeze with it.
+- **The overlay is shared** by pause and game over; its visibility is the `hidden` class and `showOverlay(mode, …)` sets `overlay.dataset.mode` (`ready` | `pause` | `gameover` | `champion`), which CSS uses to pick colors and which buttons show.
+- **Visual effects never touch game logic.** Everything in `fx` (particles, row flashes, lock flashes, drop trails, popups, rings, shake), `rowShift` (rows still sliding down after a clear) and `view` (the active piece's smoothed position) is cosmetic: logic and `ghostY()` always use `current.x/y` and `board`. `updateFx(dt)` runs in `loop()`; `resetFx()` (called from `init()`) clears it all; `endGame()` empties `fx` before its last `draw()`. Cleared rows must be read in `fxLineClear()` *before* `clearLines()` removes them.
+- **Blocks are cached sprites.** `getSprite()` pre-renders each color once (body with bevel + a separate glow layer) per size/pixel ratio, and `draw()` paints all glows first and then all bodies. `spriteCache` and `bgLayer` (grid/checker/vignette, `buildBoardBg()`) depend on the theme and canvas resolution, so `applyTheme()` and `fitCanvas()` rebuild them.
+- **Tournament:** `results` (finished game scores in play order, `localStorage` key `tetris-tournament`) is the only tournament state; turn, round, standings and champion are derived from it. `endGame()` appends to it once per game. `prepareTurn()` leaves the game `waiting` (no loop, game keys ignored) until `startTurn()`. `updateHUD()` also repaints the standings panel.
+- **Persistent state:** `best` (score record) lives in `localStorage` under `tetris-best` and is deliberately *not* reset by `init()`.
 
 ## Coupled values
 
-- `COLS`, `ROWS` and `BLOCK` must match the `width`/`height` of `<canvas id="board">` in `index.html` (`COLS × BLOCK` by `ROWS × BLOCK`).
-- `drawNext()` assumes a 4×4 preview with 30 px cells, matching the 120×120 `next-canvas`.
-- Controls are listed in the `keydown` handler, the panel in `index.html` and the README table.
+- `COLS`, `ROWS` and `BLOCK` must match the `width`/`height` of `<canvas id="board">` in `index.html` (`COLS × BLOCK` by `ROWS × BLOCK`) and the `1:2` ratio of `--board-w` in `style.css`. Those attributes are only the logical size: `fitCanvas()` replaces the backing store at runtime with a whole number of device pixels per cell (crisp on HiDPI and when CSS scales the board), and all drawing code stays in logical `BLOCK` units.
+- `drawNext()` centers the piece in a 4×4 grid of `NEXT_BLOCK` (26 px) cells inside the 120×120 `next-canvas`. CSS may display that canvas smaller.
+- `applyTheme()` reads `--grid`, `--cell-alt`, `--board-top`, `--board-bottom`, `--glow`, `--flash`, `--accent` and `--danger` from CSS to paint the canvas. Keep both themes defining all of them, as `#rrggbb` (or valid `rgba()` for `--grid`/`--cell-alt`; `--accent` and `--danger` must be hex because `alpha()` parses them). `game.js` also publishes `COLORS` as `--c1`…`--c7` for the title and background pieces.
+- Controls are listed in the `keydown` handler, the panel in `index.html` and the README table (`Enter` only starts a turn, when waiting or on game over).
 - The README documents the scoring, level speed formula and tunable constants; update it when those change.

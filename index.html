@@ -3,54 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070713" />
   <title>Tetris</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070713'/%3E%3Crect x='5' y='5' width='10' height='10' rx='2' fill='%23b45cf5'/%3E%3Crect x='17' y='5' width='10' height='10' rx='2' fill='%2322d3ee'/%3E%3Crect x='17' y='17' width='10' height='10' rx='2' fill='%23ff9a3c'/%3E%3Crect x='5' y='17' width='10' height='10' rx='2' fill='%233ddc84'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-pieces" id="bg-pieces" aria-hidden="true"></div>
+
   <button id="theme-toggle" type="button" aria-label="Cambiar entre modo claro y oscuro">☀ Modo claro</button>
-  <h1 class="game-title">TETRIS</h1>
+
+  <h1 class="game-title" aria-label="TETRIS"><span style="--i:0">T</span><span style="--i:1">E</span><span style="--i:2">T</span><span style="--i:3">R</span><span style="--i:4">I</span><span style="--i:5">S</span></h1>
+
   <div class="wrapper">
     <div class="game-container">
-      <canvas id="board" width="300" height="600"></canvas>
+      <aside class="card standings" aria-label="Clasificación del torneo">
+        <div class="standings-head">
+          <span class="label">CLASIFICACIÓN</span>
+          <span id="round-info"></span>
+        </div>
+        <ol id="standings-list"></ol>
+      </aside>
+
+      <div class="board-frame" id="board-frame">
+        <canvas id="board" width="300" height="600" role="img" aria-label="Tablero de juego"></canvas>
+
+        <div id="overlay" class="overlay hidden">
+          <div class="overlay-box">
+            <p id="overlay-title">GAME OVER</p>
+            <p id="overlay-score"></p>
+            <p id="overlay-badge"></p>
+            <p id="overlay-hint"></p>
+            <div class="overlay-actions">
+              <button id="resume-btn" class="btn" type="button">Reanudar</button>
+              <button id="restart-btn" class="btn" type="button">Reiniciar</button>
+              <button id="new-btn" class="btn" type="button" hidden>Nuevo torneo</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <aside class="panel">
-        <div class="panel-section">
+        <div class="card stat stat-score">
           <span class="label">SCORE</span>
           <span class="value" id="score">0</span>
         </div>
-        <div class="panel-section">
-          <span class="label">LINES</span>
-          <span class="value" id="lines">0</span>
-        </div>
-        <div class="panel-section">
-          <span class="label">LEVEL</span>
-          <span class="value" id="level">1</span>
+
+        <div class="card stat stat-best">
+          <span class="label">BEST</span>
+          <span class="value value-sm" id="best">0</span>
         </div>
 
-        <div class="panel-section">
+        <div class="stat-row">
+          <div class="card stat">
+            <span class="label">LINES</span>
+            <span class="value value-md" id="lines">0</span>
+          </div>
+          <div class="card stat">
+            <span class="label">LEVEL</span>
+            <span class="value value-md" id="level">1</span>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true" title="Progreso hacia el siguiente nivel"><i id="level-bar"></i></div>
+
+        <div class="card stat stat-next">
           <span class="label">NEXT</span>
-          <canvas id="next-canvas" width="120" height="120"></canvas>
+          <canvas id="next-canvas" width="120" height="120" role="img" aria-label="Siguiente pieza"></canvas>
         </div>
 
-        <div class="panel-section controls">
+        <div class="card controls">
           <span class="label">CONTROLS</span>
           <ul>
-            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
-            <li><kbd>↑</kbd> rotar</li>
-            <li><kbd>↓</kbd> bajar</li>
-            <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><span class="keys"><kbd>←</kbd><kbd>→</kbd></span><span>mover</span></li>
+            <li><span class="keys"><kbd>↑</kbd></span><span>rotar</span></li>
+            <li><span class="keys"><kbd>↓</kbd></span><span>bajar</span></li>
+            <li><span class="keys"><kbd>Space</kbd></span><span>caída</span></li>
+            <li><span class="keys"><kbd>P</kbd></span><span>pausa</span></li>
+            <li><span class="keys"><kbd>Enter</kbd></span><span>empezar turno</span></li>
           </ul>
         </div>
       </aside>
-    </div>
-
-    <div id="overlay" class="overlay hidden">
-      <div class="overlay-box">
-        <p id="overlay-title">GAME OVER</p>
-        <p id="overlay-score"></p>
-        <button id="restart-btn">Reiniciar</button>
-      </div>
     </div>
   </div>
 
