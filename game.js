@@ -14,6 +14,10 @@ const COLORS = [
   '#90caf9', // J - azul pálido
   '#ffb74d', // L - orange
   '#9e9e9e', // Tuerca - gris metálico
+  '#aed581', // + - lima
+  '#4db6ac', // U - verde azulado
+  '#7986cb', // Y - índigo
+  '#f48fb1', // Single - rosa
   '#cfd8dc', // Comodín - plata
   '#ff8a65', // Bomba
   '#5e35b1', // Rayo
@@ -22,14 +26,20 @@ const COLORS = [
   '#29b6f6', // Congelar
 ];
 
+const STANDARD_TYPES = [1, 2, 3, 4, 5, 6, 7, 8];
+const PENTOMINO_TYPES = [9, 10, 11];
+const PENTOMINO_CHANCE = 0.1; // probabilidad de que la siguiente pieza sea un pentominó
+const SINGLE = 12;            // 1×1: solo como recompensa tras un Tetris
+const TETRIS_LINES = 4;
+
 // Índices sin entrada en PIECES: randomPiece() nunca los genera
-const WILD = 9;
+const WILD = 13;
 const POWERUPS = {
-  10: { id: 'bomb', name: 'Bomba', icon: '💣' },
-  11: { id: 'bolt', name: 'Rayo', icon: '⚡' },
-  12: { id: 'dye', name: 'Tinte', icon: '🎨' },
-  13: { id: 'gravity', name: 'Gravedad', icon: '⬇️' },
-  14: { id: 'freeze', name: 'Congelar', icon: '❄️' },
+  14: { id: 'bomb', name: 'Bomba', icon: '💣' },
+  15: { id: 'bolt', name: 'Rayo', icon: '⚡' },
+  16: { id: 'dye', name: 'Tinte', icon: '🎨' },
+  17: { id: 'gravity', name: 'Gravedad', icon: '⬇️' },
+  18: { id: 'freeze', name: 'Congelar', icon: '❄️' },
 };
 const POWERUP_EVERY = 5;   // líneas entre piezas especiales
 const FREEZE_MS = 5000;
@@ -46,6 +56,10 @@ const PIECES = [
   [[6,0,0],[6,6,6],[0,0,0]],                  // J
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
   [[8,8,8],[8,0,8],[8,8,8]],                  // Tuerca (agujero en el centro)
+  [[0,9,0],[9,9,9],[0,9,0]],                  // +
+  [[10,0,10],[10,10,10],[0,0,0]],             // U
+  [[0,0,0,0],[11,11,11,11],[0,11,0,0],[0,0,0,0]], // Y
+  [[12]],                                      // Single
 ];
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
@@ -68,16 +82,20 @@ const powerupEl = document.getElementById('powerup');
 let gridColor = '#22222e';
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
-let powerupPending, freezeLeft, effects;
+let powerupPending, singlePending, freezeLeft, effects;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 }
 
-function randomPiece() {
-  const type = Math.floor(Math.random() * (PIECES.length - 1)) + 1;
+function createPiece(type) {
   const shape = PIECES[type].map(row => [...row]);
   return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
+}
+
+function randomPiece() {
+  const pool = Math.random() < PENTOMINO_CHANCE ? PENTOMINO_TYPES : STANDARD_TYPES;
+  return createPiece(pool[Math.floor(Math.random() * pool.length)]);
 }
 
 function randomPowerup() {
@@ -166,6 +184,7 @@ function clearLines() {
     if (Math.floor(lines / POWERUP_EVERY) > Math.floor(before / POWERUP_EVERY)) {
       powerupPending = true;
     }
+    if (cleared >= TETRIS_LINES) singlePending = true;
     updateHUD();
   }
 }
@@ -288,8 +307,16 @@ function lockPiece() {
 
 function spawn() {
   current = next;
-  next = powerupPending ? randomPowerup() : randomPiece();
-  powerupPending = false;
+  // La recompensa del Tetris va primero; un power-up pendiente espera su turno
+  if (singlePending) {
+    next = createPiece(SINGLE);
+    singlePending = false;
+  } else if (powerupPending) {
+    next = randomPowerup();
+    powerupPending = false;
+  } else {
+    next = randomPiece();
+  }
   if (collide(current.shape, current.x, current.y)) {
     endGame();
   }
@@ -479,6 +506,7 @@ function init() {
   dropInterval = 1000;
   dropAccum = 0;
   powerupPending = false;
+  singlePending = false;
   freezeLeft = 0;
   effects = [];
   current = null;

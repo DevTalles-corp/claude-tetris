@@ -17,6 +17,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [Opción 1: abrir el archivo directamente](#opción-1-abrir-el-archivo-directamente)
     - [Opción 2: servidor local (recomendado)](#opción-2-servidor-local-recomendado)
   - [Controles](#controles)
+  - [Piezas especiales](#piezas-especiales)
   - [Power-ups](#power-ups)
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
@@ -36,6 +37,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 
 - Tablero de **10 × 20** celdas.
 - Las **7 piezas estándar** (I, O, T, S, Z, J, L) con colores diferenciados, más la **tuerca**: una pieza de 3 × 3 con un agujero en el centro.
+- **Pentominós** (piezas de 5 bloques) ocasionales y una pieza **1 × 1** de recompensa (ver [Piezas especiales](#piezas-especiales)).
 - **Rotación** con _wall kicks_ básicos (pequeños desplazamientos para que la pieza pueda rotar pegada a la pared).
 - **Soft drop** (bajada acelerada) y **hard drop** (caída instantánea).
 - **Pieza fantasma** (_ghost piece_): muestra dónde aterrizará la pieza actual.
@@ -91,6 +93,19 @@ Después abre `http://localhost:8000` en el navegador.
 
 ---
 
+## Piezas especiales
+
+| Pieza | Bloques | Cuándo aparece |
+| ----- | ------- | -------------- |
+| +     | 5       | Ocasionalmente |
+| U     | 5       | Ocasionalmente |
+| Y     | 5       | Ocasionalmente |
+| 1 × 1 | 1       | Recompensa tras un Tetris (4 líneas o más a la vez) |
+
+Cada pieza nueva tiene un 10 % de probabilidad de ser un pentominó (+, U o Y). La pieza 1 × 1 nunca sale al azar: aparece en `NEXT` tras hacer un Tetris y se fija como un bloque normal. Si a la vez toca un power-up, este llega justo después.
+
+---
+
 ## Power-ups
 
 Cada vez que se cruza un múltiplo de 5 líneas, en `NEXT` aparece una pieza especial de 1 × 1 con un efecto al azar. Se activa al fijarse y se consume. El panel `POWER-UP` muestra cuántas líneas faltan.
@@ -129,8 +144,8 @@ Aporta el aspecto visual con estética _dark / retro arcade_ (y un tema claro al
 
 Contiene toda la lógica del juego. A grandes rasgos:
 
-- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color: 1–8 identifica la pieza, 9 es un comodín y 10–14 son los power-ups (solo en la pieza activa).
-- **Piezas**: definidas como matrices cuadradas. Para rotar se calcula la transposición + reverso de filas (`rotateCW`).
+- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color: 1–12 identifica la pieza, 13 es un comodín y 14–18 son los power-ups (solo en la pieza activa).
+- **Piezas**: definidas como matrices cuadradas (la 1 × 1 incluida). Para rotar se calcula la transposición + reverso de filas (`rotateCW`).
 - **Detección de colisiones** (`collide`): comprueba que ninguna celda de la pieza salga del tablero ni se solape con bloques ya fijados.
 - **Wall kicks** (`tryRotate`): si la rotación choca, intenta desplazar la pieza ±1 y ±2 columnas antes de descartar el giro.
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
@@ -194,12 +209,13 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 14 colores            |
+| `COLORS`       | Paleta de colores por tipo de pieza      | 18 colores            |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 | `POWERUP_EVERY` | Líneas entre piezas especiales          | `5`                   |
 | `FREEZE_MS`    | Duración de Congelar en ms               | `5000`                |
 | `CELL_SCORE`   | Puntos por bloque destruido              | `10`                  |
+| `PENTOMINO_CHANCE` | Probabilidad de que salga un pentominó | `0.1`              |
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 
