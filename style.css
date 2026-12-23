@@ -79,7 +79,7 @@ body {
   width: 160px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
   padding-top: 4px;
 }
 
@@ -115,6 +115,12 @@ body {
   font-weight: 700;
   color: var(--value);
   letter-spacing: 1px;
+}
+
+.powerup {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--value);
 }
 
 #next-canvas {
