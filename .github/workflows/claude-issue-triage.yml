@@ -54,4 +54,6 @@ jobs:
               gh issue edit ${{ github.event.issue.number }} --add-label "bug" --repo ${{ github.repository }}
               gh issue comment ${{ github.event.issue.number }} --body "..." --repo ${{ github.repository }}
 
+            The comment body MUST be written in valid GitHub Flavored Markdown so that GitHub renders it correctly (use headings, bold text, bullet/numbered lists, and code blocks where appropriate). Make sure line breaks and special characters are preserved when passing the body to `gh issue comment`.
+
             Be concise, helpful, and friendly. Do not over-engineer the response.
