@@ -5,13 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tetris</title>
   <link rel="stylesheet" href="style.css" />
+  <script>
+    try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+  </script>
 </head>
 <body>
   <div class="wrapper">
+    <h1>TETRIS</h1>
+    <button id="theme-toggle" class="theme-toggle" role="switch" aria-checked="false" aria-label="Modo claro" type="button">
+      <span id="theme-label">Oscuro</span>
+      <span class="switch"></span>
+    </button>
     <div class="game-container">
+      
       <canvas id="board" width="300" height="600"></canvas>
 
       <aside class="panel">
+        
         <div class="panel-section">
           <span class="label">SCORE</span>
           <span class="value" id="score">0</span>
